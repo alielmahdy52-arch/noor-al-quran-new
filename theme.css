@@ -1,0 +1,65 @@
+html[data-theme="clair"] body {
+  background: #f4f5f7 !important;
+  color: #20242b !important;
+}
+
+html[data-theme="clair"] header,
+html[data-theme="clair"] section,
+html[data-theme="clair"] .card,
+html[data-theme="clair"] .item,
+html[data-theme="clair"] .stat,
+html[data-theme="clair"] .panel,
+html[data-theme="clair"] .box {
+  background-color: #ffffff !important;
+  color: #20242b !important;
+}
+
+html[data-theme="clair"] p,
+html[data-theme="clair"] h1,
+html[data-theme="clair"] h2,
+html[data-theme="clair"] h3,
+html[data-theme="clair"] strong,
+html[data-theme="clair"] label,
+html[data-theme="clair"] span {
+  color: inherit;
+}
+
+html[data-theme="clair"] input,
+html[data-theme="clair"] select,
+html[data-theme="clair"] textarea,
+html[data-theme="clair"] button {
+  background-color: #e9edf2;
+  color: #20242b;
+  border-color: #cbd2dc;
+}
+
+html[data-theme="clair"] a {
+  color: #315d83;
+}
+
+/* Adaptation du thème clair pour le Coran */
+html[data-theme="clair"] body {
+  background: #f4f5f7 !important;
+  color: #20242b !important;
+}
+
+html[data-theme="clair"] .panel,
+html[data-theme="clair"] .ayah,
+html[data-theme="clair"] .reciter {
+  background: #ffffff !important;
+  color: #20242b !important;
+  border-color: #d5d9df !important;
+}
+
+html[data-theme="clair"] h1,
+html[data-theme="clair"] h2,
+html[data-theme="clair"] .translation,
+html[data-theme="clair"] .info,
+html[data-theme="clair"] small {
+  color: #303741 !important;
+}
+
+html[data-theme="clair"] .lecteur-noor {
+  background: #e1eee8 !important;
+  color: #20242b !important;
+}
