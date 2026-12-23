@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Tafsir du Coran - Noor Al-Quran</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+body {
+  background:#090909;
+  color:#eee;
+  font-family:Arial,sans-serif;
+  margin:0;
+  padding:16px;
+}
+.container {max-width:850px;margin:auto}
+h1,h2 {color:#C0C0C0}
+header {text-align:center;padding:15px 0}
+.retour {
+  display:inline-block;
+  color:#C0C0C0;
+  text-decoration:none;
+  margin-bottom:15px;
+}
+.panel {
+  background:#171717;
+  border:1px solid #444;
+  border-radius:12px;
+  padding:15px;
+  margin:15px 0;
+}
+label {display:block;margin:12px 0 6px}
+select,input,button {
+  width:100%;
+  box-sizing:border-box;
+  padding:12px;
+  border-radius:8px;
+  border:1px solid #777;
+  background:#222;
+  color:white;
+  font-size:16px;
+}
+button {
+  background:#C0C0C0;
+  color:#111;
+  font-weight:bold;
+  margin-top:12px;
+  cursor:pointer;
+}
+.arabic {
+  direction:rtl;
+  text-align:right;
+  font-size:29px;
+  line-height:2;
+  color:#fff;
+}
+.word {
+  display:inline-block;
+  margin:5px;
+  padding:7px;
+  background:#292929;
+  border-radius:8px;
+  text-align:center;
+}
+.phonetic {color:#C0C0C0;font-size:14px}
+.translation {line-height:1.8}
+.tafsir-text {line-height:1.9;overflow-wrap:anywhere}
+.status {color:#C0C0C0;text-align:center}
+audio {width:100%;margin-top:12px}
+.small {color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<a class="retour" href="index.html">← Retour à l'accueil</a>
+
+<header>
+<h1>📚 Tafsir du Coran</h1>
+<p>Comprendre et méditer les versets du Saint Coran</p>
+</header>
+
+<div class="panel">
+<h2>Choisir une sourate et un verset</h2>
+
+<label for="sourate">Sourate</label>
+<select id="sourate">
+<option value="">Chargement des sourates...</option>
+</select>
+
+<label for="verset">Numéro du verset</label>
+<input id="verset" type="number" min="1" value="1">
+
+<button id="afficher">Afficher le verset et son Tafsir</button>
+<p id="statut" class="status">Chargement...</p>
+</div>
+
+<div class="panel">
+<h2>🎧 Récitation</h2>
+<p>Récitateur : Muhammad al-Luhaidan</p>
+<p class="small">Écoute de la sourate entière.</p>
+<audio id="audio" controls preload="none"></audio>
+<button id="ecouter">Écouter cette sourate</button>
+</div>
+
+<div class="panel">
+<h2>الآية الكريمة — Verset</h2>
+<div id="arabe" class="arabic">Sélectionne un verset.</div>
+</div>
+
+<div class="panel">
+<h2>🔤 Phonétique mot par mot</h2>
+<div id="phonétique">La phonétique apparaîtra ici.</div>
+</div>
+
+<div class="panel">
+<h2>🇫🇷 Traduction française</h2>
+<div id="traduction" class="translation">La traduction apparaîtra ici.</div>
+<p class="small">Traduction : Muhammad Hamidullah.</p>
+</div>
+
+<div class="panel">
+<h2>📖 Tafsir Ibn Kathir — العربية</h2>
+<div id="tafsir-ar" class="tafsir-text">Commentaire arabe.</div>
+</div>
+
+<div class="panel">
+<h2>📖 Ibn Kathir — English</h2>
+<div id="tafsir-en" class="tafsir-text">English commentary.</div>
+</div>
+
+<p class="small">
+Sources : API islamic.app, traduction Hamidullah et Tafsir Ibn Kathir.
+</p>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const API = "https://api.islamic.app/v1";
+const RECITEUR = "ar.muhammadalluhaidan";
+
+const sourate = document.getElementById("sourate");
+const verset = document.getElementById("verset");
+const statut = document.getElementById("statut");
+
+let chapitres = [];
+
+function afficherStatut(message) {
+  statut.textContent = message;
+}
+
+async function chargerJSON(url) {
+  const reponse = await fetch(url);
+  if (!reponse.ok) throw new Error("Erreur HTTP " + reponse.status);
+  const json = await reponse.json();
+  if (json.code && json.code !== 200) {
+    throw new Error(json.data || "Erreur de l'API");
+  }
+  return json.data;
+}
+
+async function chargerSourates() {
+  try {
+    const data = await chargerJSON(API + "/chapters?language=fr");
+    chapitres = data.chapters || [];
+
+    sourate.innerHTML = "";
+
+    chapitres.forEach(ch => {
+      const option = document.createElement("option");
+      option.value = ch.id;
+      option.textContent =
+        ch.id + ". " + ch.name_simple + " — " + ch.name_arabic;
+      sourate.appendChild(option);
+    });
+
+    sourate.value = "1";
+    mettreMaximumVersets();
+    afficherStatut("114 sourates chargées.");
+  } catch (e) {
+    afficherStatut("Impossible de charger les sourates : " + e.message);
+  }
+}
+
+function mettreMaximumVersets() {
+  const ch = chapitres.find(x => x.id === Number(sourate.value));
+  if (!ch) return;
+  verset.max = ch.verses_count;
+  if (Number(verset.value) > ch.verses_count) verset.value = 1;
+}
+
+function nettoyerHTML(html) {
+  const doc = new DOMParser().parseFromString(html || "", "text/html");
+  doc.querySelectorAll("script,style,iframe,object,embed").forEach(el => el.remove());
+  doc.querySelectorAll("*").forEach(el => {
+    [...el.attributes].forEach(attr => {
+      if (attr.name.startsWith("on") || attr.name === "srcdoc") {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+  return doc.body.innerHTML;
+}
+
+async function afficherVerset() {
+  const s = Number(sourate.value);
+  const a = Number(verset.value);
+
+  if (!s || !a || a < 1) {
+    afficherStatut("Choisis un numéro de sourate et de verset valide.");
+    return;
+  }
+
+  afficherStatut("Chargement du verset et du Tafsir...");
+  document.getElementById("arabe").textContent = "Chargement...";
+  document.getElementById("phonétique").textContent = "";
+  document.getElementById("traduction").textContent = "";
+  document.getElementById("tafsir-ar").textContent = "Chargement...";
+  document.getElementById("tafsir-en").textContent = "Loading...";
+
+  const url = API + "/verses/by_key/" + s + ":" + a +
+    "?translations=quran.fr.hamidullah" +
+    "&tafsirs=ar-tafsir-ibn-kathir,en-tafisr-ibn-kathir" +
+    "&words=true";
+
+  try {
+    const data = await chargerJSON(url);
+    const v = data.verse;
+
+    if (!v) throw new Error("Verset introuvable.");
+
+    document.getElementById("arabe").textContent = v.text_uthmani || "";
+
+    const mots = v.words || [];
+    const zonePhonetique = document.getElementById("phonétique");
+    zonePhonetique.replaceChildren();
+
+    mots.forEach(m => {
+      if (!m.transliteration || !m.transliteration.text) return;
+
+      const bloc = document.createElement("span");
+      bloc.className = "word";
+
+      const arabe = document.createElement("div");
+      arabe.className = "arabic";
+      arabe.style.fontSize = "23px";
+      arabe.textContent = m.text_uthmani || "";
+
+      const phon = document.createElement("div");
+      phon.className = "phonetic";
+      phon.textContent = m.transliteration.text;
+
+      bloc.append(arabe, phon);
+      zonePhonetique.appendChild(bloc);
+    });
+
+    const traduction = (v.translations || []).find(
+      x => x.text
+    );
+    document.getElementById("traduction").textContent =
+      traduction ? traduction.text.replace(/<[^>]*>/g, "") :
+      "Traduction indisponible.";
+
+    const tafsirs = v.tafsirs || [];
+
+    const arabeTafsir = tafsirs.find(
+      x => x.language_name === "arabic"
+    );
+    const anglaisTafsir = tafsirs.find(
+      x => x.language_name === "english"
+    );
+
+    document.getElementById("tafsir-ar").innerHTML =
+      arabeTafsir ? nettoyerHTML(arabeTafsir.text) :
+      "Tafsir arabe indisponible.";
+
+    document.getElementById("tafsir-en").innerHTML =
+      anglaisTafsir ? nettoyerHTML(anglaisTafsir.text) :
+      "English commentary unavailable.";
+
+    afficherStatut("Sourate " + s + ", verset " + a + " chargé.");
+  } catch (e) {
+    afficherStatut("Erreur : " + e.message);
+    document.getElementById("arabe").textContent =
+      "Impossible de charger ce verset.";
+  }
+}
+
+sourate.addEventListener("change", mettreMaximumVersets);
+
+document.getElementById("afficher").addEventListener(
+  "click", afficherVerset
+);
+
+document.getElementById("ecouter").addEventListener("click", () => {
+  const s = Number(sourate.value);
+  if (!s) return;
+
+  const audio = document.getElementById("audio");
+  audio.src = API + "/audio/surah/" + RECITEUR + "/" + s;
+  audio.load();
+  audio.play().catch(() => {
+    afficherStatut("Appuie sur Lecture dans le lecteur audio.");
+  });
+});
+
+chargerSourates();
+})();
+</script>
+
+<script src="theme.js"></script>
+</body>
+</html>

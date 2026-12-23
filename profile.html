@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Profil - Noor Al-Quran</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  padding-bottom: 100px;
+  background: #090d18;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+button {
+  cursor: pointer;
+}
+
+.back {
+  background: #171d2b;
+  color: #e7c47f;
+  border: 1px solid #343b4b;
+  padding: 12px 16px;
+  border-radius: 20px;
+}
+
+h1 {
+  text-align: center;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  color: #e7c47f;
+  margin-top: 35px;
+}
+
+.avatar {
+  width: 110px;
+  height: 110px;
+  margin: 25px auto 12px;
+  border: 3px solid #e7bd70;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e7bd70;
+  font-size: 65px;
+  box-shadow: 0 0 20px #b58b3d55;
+}
+
+.intro {
+  text-align: center;
+  color: #aeb5c4;
+}
+
+h2 {
+  text-align: center;
+  font-size: 22px;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.stat {
+  flex: 1;
+  text-align: center;
+  padding: 18px 8px;
+  background: #151a26;
+  border: 1px solid #303747;
+  border-radius: 16px;
+}
+
+.stat strong {
+  display: block;
+  color: #e7bd70;
+  font-size: 23px;
+  margin-bottom: 6px;
+}
+
+.section-title {
+  color: #e7bd70;
+  margin: 28px 5px 12px;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #151a26;
+  border: 1px solid #293142;
+  border-radius: 14px;
+  padding: 17px;
+  margin-bottom: 10px;
+  color: white;
+  text-decoration: none;
+  width: 100%;
+  font-size: 15px;
+}
+
+.item span:last-child {
+  color: #e7bd70;
+}
+
+select {
+  background: #20283a;
+  color: white;
+  border: 1px solid #b58b3d;
+  border-radius: 8px;
+  padding: 7px;
+}
+
+footer {
+  text-align: center;
+  color: #777f90;
+  font-size: 12px;
+  margin-top: 30px;
+}
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+
+<body>
+
+<header>
+  <button class="back" onclick="location.href='index.html'">
+    ← Retour
+  </button>
+  <span style="color:#e7bd70">⚙ Paramètres</span>
+</header>
+
+<h1>Mon Profil</h1>
+
+<div class="avatar">ن</div>
+
+<h2>Noor Al-Quran</h2>
+<p class="intro">Bienvenue dans Noor Al-Quran</p>
+
+<div class="stats">
+  <div class="stat">
+    <strong id="nombreLectures">0</strong>
+    Lectures
+  </div>
+  <div class="stat">
+    <strong>0</strong>
+    Favoris
+  </div>
+</div>
+
+<h3 class="section-title">MON COMPTE</h3>
+
+<button class="item" type="button" onclick="modifierCompte()">
+  <span>👤 Informations du compte</span>
+  <span>›</span>
+</button>
+
+<div class="item">
+  <span>🌍 Langue de l'application</span>
+  <select id="language">
+    <option>Français</option>
+    <option>العربية</option>
+    <option>Wolof</option>
+    <option>English</option>
+    <option>Español</option>
+    <option>Português</option>
+    <option>Deutsch</option>
+    <option>Türkçe</option>
+    <option>Bahasa Indonesia</option>
+    <option>اردو</option>
+  </select>
+</div>
+
+<h3 class="section-title">MON ACTIVITÉ</h3>
+
+<div class="item">
+  <span>📖 Mes sourates favorites</span>
+  <span>›</span>
+</div>
+
+<a class="item" href="progres.html" style="text-decoration:none;color:inherit">
+  <span>🕘 Historique de lecture</span>
+  <span>›</span>
+</a>
+
+<button class="item" type="button" onclick="gererNotifications()">
+  <span>🔔 Notifications</span>
+  <span id="etatNotifications">›</span>
+</button>
+
+<h3 class="section-title">APPLICATION</h3>
+
+<button class="item" type="button" onclick="ouvrirParametres()">
+  <span>⚙ Paramètres</span>
+  <span>›</span>
+</button>
+
+<div class="item">
+  <span>☪ À propos de Noor Al-Quran</span>
+  <span>Version 1.0</span>
+</div>
+
+<footer>
+  Noor Al-Quran<br>
+  La lumière du Coran dans ton quotidien.
+</footer>
+
+
+
+<script>
+
+let traductions = {};
+let chargementLangues = null;
+
+async function appliquerLangue() {
+  try {
+    if (!chargementLangues) {
+      chargementLangues = fetch("langues.json")
+        .then(r => {
+          if (!r.ok) throw new Error("Fichier langues.json introuvable");
+          return r.json();
+        });
+    }
+
+    traductions = await chargementLangues;
+
+    const choisie = localStorage.getItem("noorLangue") || "Français";
+    const t = traductions[choisie] || traductions["Français"];
+
+    document.querySelector("h1").textContent = t.titre;
+    document.querySelector(".intro").textContent = t.bienvenue;
+    document.querySelectorAll(".stat")[0].childNodes[2].textContent = t.lectures;
+    document.querySelectorAll(".stat")[1].childNodes[2].textContent = t.favoris;
+
+    const sections = document.querySelectorAll(".section-title");
+    sections[0].textContent = t.compte;
+    sections[1].textContent = t.activite;
+    sections[2].textContent = t.application;
+
+    document.querySelector('[onclick="modifierCompte()"] span:first-child').textContent = t.informations;
+    document.querySelector("#language").parentElement.querySelector("span").textContent = t.langue;
+    document.querySelectorAll(".item")[2].querySelector("span:first-child").textContent = t.sourates;
+    document.querySelector('a[href="progres.html"] span:first-child').textContent = t.historique;
+    document.querySelector('[onclick="gererNotifications()"] span:first-child').textContent = t.notifications;
+    document.querySelector('[onclick="ouvrirParametres()"] span:first-child').textContent = t.parametres;
+    document.querySelectorAll(".item")[6].querySelector("span:first-child").textContent = t.apropos;
+    document.querySelector(".back").textContent = t.retour;
+    document.querySelector("footer").innerHTML = "Noor Al-Quran<br>" + t.pied;
+
+    const codes = {
+      "Français": "fr",
+      "English": "en",
+      "العربية": "ar",
+      "Wolof": "wo",
+      "Español": "es",
+      "Português": "pt",
+      "Deutsch": "de",
+      "Türkçe": "tr",
+      "Bahasa Indonesia": "id",
+      "اردو": "ur"
+    };
+
+    document.documentElement.lang = codes[choisie] || "fr";
+    document.body.dir = ["العربية", "اردو"].includes(choisie) ? "rtl" : "ltr";
+
+  } catch (erreur) {
+    console.error("Erreur de traduction :", erreur);
+  }
+}
+
+const langue = document.getElementById("language");
+langue.value = localStorage.getItem("noorLangue") || "Français";
+
+langue.addEventListener("change", async function() {
+  localStorage.setItem("noorLangue", langue.value);
+  await appliquerLangue();
+});
+
+appliquerLangue();
+
+function modifierCompte() {
+  const ancien = localStorage.getItem("noorNom") || "";
+  const nom = prompt("Quel nom veux-tu afficher ?", ancien);
+  if (nom === null) return;
+  if (!nom.trim()) {
+    alert("Entre un nom valide.");
+    return;
+  }
+  localStorage.setItem("noorNom", nom.trim());
+  document.querySelector("h2").textContent = nom.trim();
+}
+
+function gererNotifications() {
+  const active = localStorage.getItem("noorNotifications") !== "false";
+  const choix = confirm(active
+    ? "Notifications activées. Veux-tu les désactiver ?"
+    : "Notifications désactivées. Veux-tu les activer ?");
+  if (choix) localStorage.setItem("noorNotifications", String(!active));
+  afficherEtatNotifications();
+}
+
+function afficherEtatNotifications() {
+  const active = localStorage.getItem("noorNotifications") !== "false";
+  const element = document.getElementById("etatNotifications");
+  if (element) element.textContent = active ? "Activées" : "Désactivées";
+}
+
+function ouvrirParametres() {
+  const choix = prompt(
+    "PARAMÈTRES\n1 - Thème sombre\n2 - Réinitialiser les préférences\n3 - Voir la version",
+    "1"
+  );
+  if (choix === "1") alert("Le thème sombre est déjà activé.");
+  else if (choix === "2" && confirm("Réinitialiser les préférences ?")) {
+    localStorage.removeItem("noorLangue");
+    localStorage.removeItem("noorNotifications");
+    alert("Préférences réinitialisées. Recharge la page.");
+  }
+  else if (choix === "3") alert("Noor Al-Quran - Version 1.0");
+}
+
+afficherEtatNotifications();
+const nomEnregistre = localStorage.getItem("noorNom");
+if (nomEnregistre) document.querySelector("h2").textContent = nomEnregistre;
+
+</script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="sync.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

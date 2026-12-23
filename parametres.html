@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Paramètres - Noor Al-Quran</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#090909;color:#fff;font-family:Arial,sans-serif}
+.back{display:inline-block;color:#e7c47f;text-decoration:none;padding:12px 16px;background:#202020;border-radius:10px;margin-bottom:24px}
+h1{color:#e7c47f;font-size:25px}
+h2{font-size:16px;color:#e7c47f;margin-top:28px}
+.item{width:100%;padding:17px;margin:10px 0;background:#171717;border:1px solid #333;border-radius:12px;color:white;text-align:left;font-size:15px}
+select{background:#292929;color:white;border:1px solid #555;padding:9px;border-radius:8px;max-width:100%}
+button{cursor:pointer}
+.item button{background:#292929;color:#e7c47f;border:1px solid #555;padding:9px;border-radius:8px}
+.note{color:#aaa;font-size:13px;line-height:1.6}
+footer{text-align:center;color:#888;margin-top:35px;font-size:13px}
+
+/* Gestion du stockage Noor Al-Quran */
+.stockage-resume{
+ background:#202020;border:1px solid #444;border-radius:12px;
+ padding:14px;margin:12px 0;line-height:1.7
+}
+.stockage-liste{
+ background:#171717;border:1px solid #333;border-radius:12px;
+ padding:12px;margin:10px 0
+}
+.stockage-ligne{
+ display:flex;justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:10px;padding:10px 0;
+ border-bottom:1px solid #333
+}
+.stockage-ligne:last-child{border-bottom:0}
+.stockage-ligne button,.stockage-action{
+ background:#292929;color:#e7c47f;border:1px solid #555;
+ padding:9px 12px;border-radius:8px
+}
+.stockage-etat{color:#aaa;font-size:13px;line-height:1.5}
+.stockage-titre{font-weight:bold;color:#e7c47f}
+
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<a class="back" href="index.html">← Retour à l’accueil</a>
+
+<h1>⚙ Paramètres</h1>
+<p class="note">Personnalise ton application Noor Al-Quran.</p>
+
+<h2>🌍 LANGUE</h2>
+<div class="item">
+  <p>Langue de l'application</p>
+  <select id="language">
+    <option>Français</option>
+    <option>English</option>
+    <option>العربية</option>
+    <option>Wolof</option>
+    <option>Español</option>
+    <option>Português</option>
+    <option>Deutsch</option>
+    <option>Türkçe</option>
+    <option>Bahasa Indonesia</option>
+    <option>اردو</option>
+  </select>
+  <p class="note">Les pages traduites utiliseront cette langue.</p>
+</div>
+
+<h2>🎨 APPARENCE</h2>
+<div class="item">
+  <p>Choisir le thème</p>
+  <select id="theme">
+    <option value="sombre">Sombre</option>
+    <option value="clair">Clair</option>
+    <option value="auto">Automatique</option>
+  </select>
+  <p class="note">Le choix sera enregistré sur cet appareil.</p>
+</div>
+
+<h2>🔔 NOTIFICATIONS</h2>
+<div class="item">
+  <p>Préférence des notifications</p>
+  <button id="notifications" onclick="changerNotifications()"></button>
+  <p class="note">Ce réglage enregistre ta préférence. Il n'active pas encore les notifications automatiques.</p>
+</div>
+
+<h2>🕌 PRIÈRES</h2>
+<button class="item" onclick="location.href='prieres.html'">
+  Horaires et lieu de prière　›
+</button>
+
+<h2>📖 CORAN</h2>
+<button class="item" onclick="location.href='coran.html'">
+  Lecteur du Coran et récitations　›
+</button>
+
+
+
+<h2>💾 GESTION DU STOCKAGE</h2>
+<div class="item">
+ <p>Gère les sourates enregistrées sur cet appareil.</p>
+ <div class="stockage-resume">
+  <div>Textes et phonétique : <strong id="tailleTextes">Calcul...</strong></div>
+  <div>Fichiers audio : <strong id="tailleAudios">Calcul...</strong></div>
+  <div>Total : <strong id="tailleTotale">Calcul...</strong></div>
+ </div>
+ <button type="button" class="stockage-action" id="actualiserStockage">
+  🔄 Actualiser le stockage
+ </button>
+ <p class="stockage-etat" id="etatStockage">Lecture des téléchargements...</p>
+</div>
+
+<h2>📖 TEXTES ET PHONÉTIQUE TÉLÉCHARGÉS</h2>
+<div id="listeTextes" class="stockage-liste">
+ Chargement...
+</div>
+
+<h2>🎧 AUDIOS TÉLÉCHARGÉS</h2>
+<div id="listeAudios" class="stockage-liste">
+ Chargement...
+</div>
+
+<h2>💾 SAUVEGARDE ET RESTAURATION</h2>
+<div class="item">
+  <p>Conserve tes données Noor Al-Quran.</p>
+  <button type="button" id="exporterDonnees">📥 Exporter mes données</button>
+  <p></p>
+  <button type="button" id="restaurerDonnees">📤 Restaurer mes données</button>
+  <input type="file" id="fichierSauvegarde" accept=".json,application/json" hidden>
+  <p class="note" id="etatSauvegarde">
+    La sauvegarde contient tes favoris, tes progrès et tes préférences.
+    Garde le fichier dans un endroit sûr.
+  </p>
+</div>
+
+<h2>ℹ️ À PROPOS</h2>
+<div class="item">
+  Noor Al-Quran<br>
+  <span class="note">Version 1.0<br>La lumière du Coran dans ton quotidien.</span>
+</div>
+
+<footer>Qu'Allah facilite ton apprentissage.</footer>
+
+<script>
+const langue=document.getElementById("language");
+langue.value=localStorage.getItem("noorLangue")||"Français";
+
+langue.addEventListener("change",function(){
+  localStorage.setItem("noorLangue",langue.value);
+  alert("Langue enregistrée.");
+});
+
+function afficherNotifications(){
+  const active=localStorage.getItem("noorNotifications")!=="false";
+  document.getElementById("notifications").textContent=
+    active?"Activées":"Désactivées";
+}
+
+function changerNotifications(){
+  const active=localStorage.getItem("noorNotifications")!=="false";
+  localStorage.setItem("noorNotifications",String(!active));
+  afficherNotifications();
+}
+
+afficherNotifications();
+
+const themeSelect = document.getElementById("theme");
+themeSelect.value = localStorage.getItem("noorTheme") || "sombre";
+
+themeSelect.addEventListener("change", function () {
+  localStorage.setItem("noorTheme", themeSelect.value);
+  location.reload();
+});
+
+
+const boutonExport=document.getElementById("exporterDonnees");
+const boutonRestaurer=document.getElementById("restaurerDonnees");
+const fichierSauvegarde=document.getElementById("fichierSauvegarde");
+const etatSauvegarde=document.getElementById("etatSauvegarde");
+
+function donneesExportables(){
+  const donnees={};
+
+  for(let i=0;i<localStorage.length;i++){
+    const cle=localStorage.key(i);
+
+    if(cle && cle.startsWith("noor") &&
+       !cle.startsWith("noorHoraires_")){
+      donnees[cle]=localStorage.getItem(cle);
+    }
+  }
+
+  return donnees;
+}
+
+boutonExport.addEventListener("click",()=>{
+  try{
+    const sauvegarde={
+      application:"Noor Al-Quran",
+      version:1,
+      date:new Date().toISOString(),
+      donnees:donneesExportables()
+    };
+
+    const blob=new Blob(
+      [JSON.stringify(sauvegarde,null,2)],
+      {type:"application/json"}
+    );
+
+    const url=URL.createObjectURL(blob);
+    const lien=document.createElement("a");
+    const date=new Date().toISOString().slice(0,10);
+
+    lien.href=url;
+    lien.download="noor-al-quran-sauvegarde-"+date+".json";
+    document.body.appendChild(lien);
+    lien.click();
+    lien.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    etatSauvegarde.textContent="Sauvegarde créée avec succès.";
+  }catch(error){
+    etatSauvegarde.textContent="Impossible de créer la sauvegarde.";
+    console.error(error);
+  }
+});
+
+boutonRestaurer.addEventListener("click",()=>{
+  fichierSauvegarde.click();
+});
+
+fichierSauvegarde.addEventListener("change",async()=>{
+  const fichier=fichierSauvegarde.files[0];
+  if(!fichier)return;
+
+  try{
+    if(fichier.size>1024*1024){
+      throw new Error("Fichier trop volumineux.");
+    }
+
+    const sauvegarde=JSON.parse(await fichier.text());
+
+    if(
+      sauvegarde.application!=="Noor Al-Quran" ||
+      sauvegarde.version!==1 ||
+      !sauvegarde.donnees ||
+      typeof sauvegarde.donnees!=="object" ||
+      Array.isArray(sauvegarde.donnees)
+    ){
+      throw new Error("Format de sauvegarde invalide.");
+    }
+
+    const entrees=Object.entries(sauvegarde.donnees);
+
+    if(entrees.some(([cle,valeur])=>
+      !cle.startsWith("noor") ||
+      cle.startsWith("noorHoraires_") ||
+      typeof valeur!=="string"
+    )){
+      throw new Error("Certaines données ne sont pas valides.");
+    }
+
+    if(!confirm(
+      "Restaurer "+entrees.length+
+      " élément(s) ? Les données portant les mêmes noms seront remplacées."
+    )){
+      etatSauvegarde.textContent="Restauration annulée.";
+      return;
+    }
+
+    for(const [cle,valeur] of entrees){
+      localStorage.setItem(cle,valeur);
+    }
+
+    etatSauvegarde.textContent=
+      "Restauration réussie. Recharge la page pour appliquer les réglages.";
+
+    alert("Données restaurées. Recharge Noor Al-Quran.");
+  }catch(error){
+    etatSauvegarde.textContent=
+      "Restauration impossible : "+error.message;
+  }finally{
+    fichierSauvegarde.value="";
+  }
+});
+
+
+// Gestion du stockage hors ligne Noor Al-Quran
+const DB_CORAN="noorAlQuranDB";
+const CACHE_AUDIO="noor-al-quran-audio-v1";
+const CLE_META_AUDIO="noorAudioTelecharges";
+
+function tailleMo(octets){
+ return (octets/1048576).toFixed(2)+" Mo";
+}
+
+function ouvrirBaseStockage(){
+ return new Promise((resolve,reject)=>{
+  const demande=indexedDB.open(DB_CORAN,1);
+  demande.onsuccess=()=>resolve(demande.result);
+  demande.onerror=()=>reject(demande.error);
+  demande.onblocked=()=>reject(new Error("Base de données bloquée."));
+ });
+}
+
+async function lireTextesStockage(){
+ let db;
+ try{
+  db=await ouvrirBaseStockage();
+  return await new Promise((resolve,reject)=>{
+   if(!db.objectStoreNames.contains("traductions")){
+    resolve([]);
+    return;
+   }
+   const tx=db.transaction("traductions","readonly");
+   const req=tx.objectStore("traductions").getAll();
+   req.onsuccess=()=>resolve(req.result||[]);
+   req.onerror=()=>reject(req.error);
+  });
+ }finally{
+  if(db)db.close();
+ }
+}
+
+async function supprimerTexteStockage(id){
+ if(!confirm("Supprimer ce texte et sa phonétique téléchargés ?"))return;
+ let db;
+ try{
+  db=await ouvrirBaseStockage();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction("traductions","readwrite");
+   tx.objectStore("traductions").delete(id);
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error);
+  });
+  await actualiserStockage();
+ }catch(e){
+  alert("Suppression impossible : "+e.message);
+ }finally{
+  if(db)db.close();
+ }
+}
+
+function lireMetaStockage(){
+ try{
+  return JSON.parse(localStorage.getItem(CLE_META_AUDIO)||"{}")||{};
+ }catch(e){return {};}
+}
+
+async function supprimerAudioStockage(url){
+ if(!confirm("Supprimer ce fichier audio téléchargé ?"))return;
+ try{
+  const cache=await caches.open(CACHE_AUDIO);
+  await cache.delete(url);
+  const meta=lireMetaStockage();
+  delete meta[url];
+  localStorage.setItem(CLE_META_AUDIO,JSON.stringify(meta));
+  await actualiserStockage();
+ }catch(e){
+  alert("Suppression impossible : "+e.message);
+ }
+}
+
+function ajouterLigneStockage(parent,titre,detail,boutonTexte,action){
+ const ligne=document.createElement("div");
+ ligne.className="stockage-ligne";
+ const infos=document.createElement("div");
+ const nom=document.createElement("div");
+ nom.className="stockage-titre";
+ nom.textContent=titre;
+ const description=document.createElement("div");
+ description.className="stockage-etat";
+ description.textContent=detail;
+ infos.append(nom,description);
+ ligne.append(infos);
+ if(action){
+  const bouton=document.createElement("button");
+  bouton.type="button";
+  bouton.textContent=boutonTexte;
+  bouton.addEventListener("click",action);
+  ligne.append(bouton);
+ }
+ parent.append(ligne);
+}
+
+async function actualiserStockage(){
+ const listeTextes=document.getElementById("listeTextes");
+ const listeAudios=document.getElementById("listeAudios");
+ const etat=document.getElementById("etatStockage");
+
+ listeTextes.textContent="Lecture des textes...";
+ listeAudios.textContent="Lecture des audios...";
+ etat.textContent="Calcul du stockage...";
+
+ try{
+  let totalTextes=0;
+  let totalAudios=0;
+
+  const textes=await lireTextesStockage();
+  listeTextes.replaceChildren();
+
+  if(!textes.length){
+   listeTextes.textContent="Aucun texte téléchargé.";
+  }else{
+   for(const t of textes){
+    const octets=new Blob([JSON.stringify(t)]).size;
+    totalTextes+=octets;
+    const numero=Number(t.numero)||0;
+    const langue=t.langue||"Langue inconnue";
+    ajouterLigneStockage(
+     listeTextes,
+     "Sourate "+numero,
+     langue+" · Textes et phonétique · environ "+tailleMo(octets),
+     "Supprimer",
+     ()=>supprimerTexteStockage(t.id)
+    );
+   }
+  }
+
+  listeAudios.replaceChildren();
+  if(!("caches" in window)){
+   listeAudios.textContent="Cache Storage indisponible sur ce navigateur.";
+  }else{
+   const cache=await caches.open(CACHE_AUDIO);
+   const cles=await cache.keys();
+   const meta=lireMetaStockage();
+
+   if(!cles.length){
+    listeAudios.textContent="Aucun audio téléchargé.";
+   }else{
+    for(const requete of cles){
+     const reponse=await cache.match(requete);
+     if(!reponse)continue;
+     const blob=await reponse.blob();
+     totalAudios+=blob.size;
+     const info=meta[requete.url];
+     const titre=info
+      ? "Sourate "+info.numero
+      : "Ancien audio téléchargé";
+     const detail=(info && info.reciteur
+      ? info.reciteur+" · "
+      : "")+"Disponible hors ligne · "+tailleMo(blob.size);
+
+     ajouterLigneStockage(
+      listeAudios,titre,detail,"Supprimer",
+      ()=>supprimerAudioStockage(requete.url)
+     );
+    }
+   }
+  }
+
+  document.getElementById("tailleTextes").textContent=
+   "~"+tailleMo(totalTextes)+" (estimation)";
+  document.getElementById("tailleAudios").textContent=
+   tailleMo(totalAudios);
+  document.getElementById("tailleTotale").textContent=
+   "~"+tailleMo(totalTextes+totalAudios);
+
+  etat.textContent=
+   textes.length+" enregistrement(s) de texte · stockage local de cet appareil.";
+ }catch(e){
+  console.error("Gestion du stockage :",e);
+  etat.textContent="Impossible de lire le stockage : "+e.message;
+ }
+}
+
+document.getElementById("actualiserStockage")
+ .addEventListener("click",actualiserStockage);
+
+actualiserStockage();
+
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="sync.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

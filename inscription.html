@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscription - Noor Al-Quran</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(160deg,#061b27,#102e3a,#06121d);
+ color:white;
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+}
+.container{
+ width:100%;
+ max-width:390px;
+ text-align:center;
+}
+.logo{font-size:45px;color:#e7c56b}
+h1{color:#e7c56b;font-size:25px}
+.subtitle{color:#b9cbd0}
+.avatar{
+ width:90px;height:90px;border-radius:50%;
+ margin:20px auto;
+ background:#183b45;
+ border:2px solid #e7c56b;
+ display:grid;place-items:center;
+ font-size:42px;color:#e7c56b;
+}
+input{
+ width:100%;padding:14px;margin:7px 0;
+ border:1px solid #45616a;border-radius:10px;
+ background:#102c38;color:white;font-size:15px;
+}
+button{
+ width:100%;padding:14px;margin-top:12px;
+ border:0;border-radius:10px;
+ background:#d9b85e;color:#10212a;
+ font-weight:bold;font-size:16px;
+}
+.secondary{background:#19424c;color:white}
+a{color:#e7c56b}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="container">
+ <div class="logo">☾</div>
+ <h1>Noor Al-Quran</h1>
+ <p class="subtitle">La lumière du Coran dans ton quotidien.</p>
+ <div class="avatar">☾</div>
+ <h2>Créer un compte</h2>
+ <form id="register">
+  <input id="nom" placeholder="Nom et prénom" required>
+  <input id="email" type="email" placeholder="Adresse e-mail" required>
+  <input id="password" type="password" placeholder="Mot de passe" minlength="8" required>
+  <input id="confirm" type="password" placeholder="Confirmer le mot de passe" minlength="8" required>
+  <button type="submit">S'inscrire</button>
+ </form>
+ <button class="secondary" type="button" id="toggleAuth">Se connecter</button>
+ <button class="secondary" onclick="location.href='index.html'">Continuer comme invité</button>
+ <p class="subtitle">Qu'Allah illumine ton chemin 🤲</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="auth.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

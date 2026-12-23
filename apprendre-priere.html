@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Apprendre la prière - Noor Al-Quran</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+body{background:#090909;color:#eee;font-family:Arial,sans-serif;padding:16px;line-height:1.7}
+h1,h2{color:#C0C0C0}
+.card{background:#191919;border:1px solid #555;border-radius:14px;padding:16px;margin:16px 0}
+.ar{font-size:25px;text-align:center;direction:rtl;color:#eee}
+button{background:#C0C0C0;color:#090909;border:0;padding:12px 16px;border-radius:9px;font-weight:bold;margin:6px}
+a{color:#C0C0C0}
+.answer{display:block;width:100%;text-align:left;background:#292929;color:white;border:1px solid #666}
+#resultat{font-weight:bold;color:#C0C0C0}
+</style>
+</head>
+<body>
+
+<a href="index.html">← Retour à l'accueil</a>
+
+<h1>Apprendre la prière</h1>
+<p>Bienvenue dans cette leçon de Noor Al-Quran. Découvre les bases de la prière musulmane selon l'école malikite, étape par étape.</p>
+
+<div class="card">
+<h2>1. Les ablutions (Woudou)</h2>
+<p>Les ablutions permettent de se purifier avant la prière.</p>
+<ol>
+<li>Formuler l'intention dans son cœur.</li>
+<li>Laver les mains.</li>
+<li>Rincer la bouche et le nez.</li>
+<li>Laver le visage.</li>
+<li>Laver les bras jusqu'aux coudes.</li>
+<li>Passer les mains mouillées sur la tête.</li>
+<li>Laver les pieds jusqu'aux chevilles.</li>
+<li>Respecter l'ordre et la continuité des gestes.</li>
+</ol>
+<p>Prends le temps d'apprendre chaque geste correctement avec un enseignant.</p>
+</div>
+
+<div class="card">
+<h2>2. Les conditions avant la prière</h2>
+<ul>
+<li>Être en état de purification.</li>
+<li>Être débarrassé des impuretés.</li>
+<li>Couvrir les parties du corps requises.</li>
+<li>Se tourner vers la Qibla.</li>
+<li>Respecter l'heure de la prière.</li>
+<li>Avoir l'intention de prier.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>3. Comment commencer la prière</h2>
+<p>Place-toi debout si tu en es capable, tourne-toi vers la Qibla et formule ton intention dans ton cœur.</p>
+<p class="ar">اللَّهُ أَكْبَرُ</p>
+<p><b>Allahou Akbar</b> : Allah est le plus Grand.</p>
+<p>Cette parole marque le début de la prière.</p>
+</div>
+
+<div class="card">
+<h2>4. Les positions de la prière</h2>
+<ol>
+<li><b>Debout :</b> réciter la sourate Al-Fatiha.</li>
+<li><b>Inclinaison (Roukou) :</b> s'incliner avec respect.</li>
+<li><b>Redressement :</b> revenir debout.</li>
+<li><b>Prosternation (Soujoud) :</b> se prosterner humblement.</li>
+<li><b>Assise :</b> s'asseoir entre les deux prosternations.</li>
+<li><b>Deuxième prosternation :</b> effectuer la seconde prosternation.</li>
+</ol>
+<p>Ces mouvements forment une unité de prière appelée rak'a.</p>
+</div>
+
+<div class="card">
+<h2>5. Le Tachahhoud</h2>
+<p>Dans la position assise, on récite le Tachahhoud appris auprès de son enseignant.</p>
+<p class="ar">التَّحِيَّاتُ لِلَّهِ</p>
+<p>Il commence par les salutations adressées à Allah. Apprends le texte complet et sa prononciation avec un professeur de Coran ou un imam.</p>
+</div>
+
+<div class="card">
+<h2>6. Le salut final</h2>
+<p>La prière se termine par le salut final, appelé Salam.</p>
+<p class="ar">السَّلَامُ عَلَيْكُمْ</p>
+<p><b>As-salâmou alaykoum</b> : Que la paix soit sur vous.</p>
+</div>
+
+<div class="card">
+<h2>7. Les cinq prières quotidiennes</h2>
+<ul>
+<li>Fajr : 2 unités obligatoires.</li>
+<li>Dhouhr : 4 unités obligatoires.</li>
+<li>Asr : 4 unités obligatoires.</li>
+<li>Maghrib : 3 unités obligatoires.</li>
+<li>Icha : 4 unités obligatoires.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>8. Quiz de révision</h2>
+<p id="question">Combien de prières obligatoires y a-t-il chaque jour ?</p>
+<div id="choix">
+<button class="answer" onclick="verifier(0)">3</button>
+<button class="answer" onclick="verifier(1)">5</button>
+<button class="answer" onclick="verifier(2)">7</button>
+</div>
+<p id="resultat"></p>
+<button onclick="suivant()">Question suivante</button>
+</div>
+
+<div class="card">
+<h2>Conseil</h2>
+<p>Apprends progressivement. Pour les détails de la pratique malikite, demande confirmation à un imam ou à un enseignant qualifié.</p>
+</div>
+
+<footer>
+<p>© Noor Al-Quran</p>
+<a href="confidentialite.html">Politique de confidentialité</a>
+</footer>
+
+<script>
+const questions=[
+{q:"Combien de prières obligatoires y a-t-il chaque jour ?",c:["3","5","7"],r:1},
+{q:"Comment appelle-t-on les ablutions ?",c:["Woudou","Salam","Soujoud"],r:0},
+{q:"Vers quoi se tourne-t-on pendant la prière ?",c:["Le soleil","La Qibla","La lune"],r:1},
+{q:"Comment appelle-t-on une unité de prière ?",c:["Rak'a","Dhikr","Adhan"],r:0},
+{q:"Quelle prière comporte trois unités obligatoires ?",c:["Fajr","Maghrib","Asr"],r:1}
+];
+let numero=0;
+function verifier(index){
+const resultat=document.getElementById("resultat");
+if(index===questions[numero].r){
+resultat.textContent="Bonne réponse !";
+}else{
+resultat.textContent="Ce n'est pas la bonne réponse. Réessaie !";
+}
+}
+function suivant(){
+numero=(numero+1)%questions.length;
+document.getElementById("question").textContent=questions[numero].q;
+document.getElementById("choix").innerHTML="";
+questions[numero].c.forEach((choix,index)=>{
+const bouton=document.createElement("button");
+bouton.className="answer";
+bouton.textContent=choix;
+bouton.onclick=()=>verifier(index);
+document.getElementById("choix").appendChild(bouton);
+});
+document.getElementById("resultat").textContent="";
+}
+</script>
+<script src="theme.js"></script>
+</body>
+</html>

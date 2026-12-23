@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Mes favoris - Noor Al-Quran</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+body{padding:20px;background:#090909;color:white}
+.verset{background:#1b1b1b;padding:16px;margin:15px 0;border-radius:12px}
+.arabe{font-size:25px;text-align:right;line-height:1.8}
+.traduction{line-height:1.6}
+button{padding:10px;border:0;border-radius:8px;margin-top:10px}
+a{color:#9bd8b0}
+</style>
+</head>
+<body>
+<h1>⭐ Mes favoris</h1>
+<a href="coran.html">← Retour au Coran</a>
+<div id="liste"></div>
+
+<script>
+function afficherFavoris(){
+ const liste=document.getElementById("liste");
+ let favoris=[];
+ try{
+  favoris=JSON.parse(localStorage.getItem("noorFavorisCoran")||"[]");
+ }catch(e){}
+ liste.innerHTML="";
+
+ if(favoris.length===0){
+  liste.textContent="Tu n'as pas encore enregistré de versets favoris.";
+  return;
+ }
+
+ favoris.forEach((v,i)=>{
+  const bloc=document.createElement("div");
+  bloc.className="verset";
+
+  const titre=document.createElement("h3");
+  titre.textContent=(v.nom||"Sourate")+" - Verset "+v.verset;
+
+  const arabe=document.createElement("p");
+  arabe.className="arabe";
+  arabe.textContent=v.arabe||"";
+
+  const traduction=document.createElement("p");
+  traduction.className="traduction";
+  traduction.textContent=v.traduction||"";
+
+  const retirer=document.createElement("button");
+  retirer.textContent="Retirer des favoris";
+  retirer.onclick=()=>{
+   favoris.splice(i,1);
+   localStorage.setItem("noorFavorisCoran",JSON.stringify(favoris));
+   afficherFavoris();
+  };
+
+  bloc.append(titre,arabe,traduction,retirer);
+  liste.appendChild(bloc);
+ });
+}
+afficherFavoris();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="sync.js"></script>
+</body>
+</html>

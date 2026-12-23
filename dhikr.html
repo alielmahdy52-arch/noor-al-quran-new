@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhikr - Lumière Islamique</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:10px;
+ background:#101713;color:#f5f5f5;
+ font-family:Arial,sans-serif;
+}
+h1{text-align:center;color:#d9bd78}
+h2{color:#d9bd78}
+.panel{
+ background:#1c2922;border:1px solid #34483b;
+ border-radius:12px;padding:12px;margin:10px 0;
+}
+.compteur{text-align:center}
+.nombre{
+ font-size:44px;color:#e3c77f;
+ margin:10px;
+}
+button{
+ border:0;border-radius:12px;padding:14px;
+ background:#b99a56;color:#111;
+ font-size:16px;font-weight:bold;
+ cursor:pointer;
+}
+button:active{transform:scale(.97)}
+.grand{width:100%;font-size:17px;padding:13px}
+.secondaire{background:#34483b;color:white}
+.categories{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.categories button{
+ background:#26382e;color:white;
+ border:1px solid #526b58;
+}
+.categories button.active{background:#b99a56;color:#111}
+.phonetique{color:#d9bd78;font-style:italic;font-size:13px;margin-top:4px}
+.arabe{
+ font-size:22px;text-align:right;
+ line-height:1.6;color:#f1d99d;
+}
+.invocation{
+ border-bottom:1px solid #405044;
+ padding:8px 0;
+}
+.info{color:#b9c4ba;font-size:14px}
+a{color:#e3c77f}
+.retour{display:block;text-align:left;margin-bottom:10px;text-decoration:none;font-weight:bold}
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<a class="retour" href="index.html">⌂ Retour à l'accueil</a>
+<h1>📿 Lumière Islamique</h1>
+<p style="text-align:center;color:#b9c4ba">Plateforme Dhikr et invocations</p>
+
+
+
+
+
+
+
+
+
+
+
+<section class="panel">
+ <h2 id="titre">Choisis une catégorie</h2>
+ <div id="invocations"></div>
+</section>
+
+<section class="panel compteur">
+ <h2>Compteur Tasbih</h2>
+ <div class="nombre" id="nombre">0</div>
+ <p class="info" id="objectif">Objectif : 33</p>
+ <button class="grand" onclick="ajouter()">+1 Dhikr</button>
+ <br><br>
+ <button class="secondaire" onclick="reinitialiser()">Réinitialiser</button>
+ <p class="info" id="message">Ton compteur est sauvegardé automatiquement.</p>
+</section>
+
+<section class="panel">
+ <h2>Les 10 catégories</h2>
+ <div class="categories" id="categories"></div>
+</section>
+
+<script>
+const donnees=[
+ {nom:"Tasbih",items:[
+  ["سُبْحَانَ اللَّهِ","Gloire à Allah.","Soubhânallâh"],
+  ["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","Gloire et louange à Allah.","Soubhânallâhi wa bihamdih"]
+ ]},
+ {nom:"Tahmid",items:[
+  ["الْحَمْدُ لِلَّهِ","Louange à Allah.","Al-hamdou lillâh"]
+ ]},
+ {nom:"Takbir",items:[
+  ["اللَّهُ أَكْبَرُ","Allah est le plus Grand.","Allâhou akbar"]
+ ]},
+ {nom:"Istighfar",items:[
+  ["أَسْتَغْفِرُ اللَّهَ","Je demande pardon à Allah.","Astaghfiroullâh"]
+ ]},
+ {nom:"Salawat",items:[
+  ["اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ","Ô Allah, accorde Tes bénédictions à Muhammad.","Allâhoumma salli alâ Mouhammad"]
+ ]},
+ {nom:"Dhikr du matin",items:[
+  ["أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ","Nous voici au matin et la royauté appartient à Allah.","Asbahnâ wa asbaha-l-moulkou lillâh"]
+ ]},
+ {nom:"Dhikr du soir",items:[
+  ["أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ","Nous voici au soir et la royauté appartient à Allah.","Amsaynâ wa amsa-l-moulkou lillâh"]
+ ]},
+ {nom:"Après les prières",items:[
+  ["أَسْتَغْفِرُ اللَّهَ","Je demande pardon à Allah.","Astaghfiroullâh"],
+  ["اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ","Ô Allah, Tu es la Paix et de Toi vient la paix.","Allâhoumma anta-s-salâm wa minka-s-salâm"]
+ ]},
+ {nom:"Avant de dormir",items:[
+  ["بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا","En Ton nom, ô Allah, je meurs et je vis.","Bismika Allâhoumma amoutou wa ahyâ"]
+ ]},
+ {nom:"Au réveil",items:[
+  ["الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا","Louange à Allah qui nous a rendu la vie après nous avoir fait mourir.","Al-hamdou lillâhi-lladhî ahyânâ ba’da mâ amâtanâ"]
+ ]}
+];
+
+let compteur=Number(localStorage.getItem("noorDhikrCompteur"))||0;
+let categorieActive=0;
+
+function afficherCompteur(){
+ document.getElementById("nombre").textContent=compteur;
+ localStorage.setItem("noorDhikrCompteur",compteur);
+}
+
+function ajouter(){
+ compteur++;
+ afficherCompteur();
+ if(compteur===33){
+  document.getElementById("message").textContent="Objectif de 33 atteint. Tu peux continuer ou réinitialiser.";
+ }else{
+  document.getElementById("message").textContent="Qu'Allah accepte ton Dhikr.";
+ }
+}
+
+function reinitialiser(){
+ compteur=0;
+ afficherCompteur();
+ document.getElementById("message").textContent="Compteur remis à zéro.";
+}
+
+function afficherCategories(){
+ const zone=document.getElementById("categories");
+ donnees.forEach((cat,i)=>{
+  const bouton=document.createElement("button");
+  bouton.textContent=cat.nom;
+  bouton.onclick=()=>afficherCategorie(i);
+  bouton.id="cat"+i;
+  zone.appendChild(bouton);
+ });
+}
+
+function afficherCategorie(i){
+ categorieActive=i;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ document.getElementById("cat"+i).classList.add("active");
+ document.getElementById("titre").textContent=donnees[i].nom;
+ const zone=document.getElementById("invocations");
+ zone.innerHTML="";
+ donnees[i].items.forEach(item=>{
+  const bloc=document.createElement("div");
+  bloc.className="invocation";
+  const arabe=document.createElement("div");
+  arabe.className="arabe";
+  arabe.dir="rtl";
+  arabe.textContent=item[0];
+  const traduction=document.createElement("p");
+  traduction.textContent=item[1];
+
+  const phonetique=document.createElement("p");
+  phonetique.className="phonetique";
+  phonetique.textContent=item[2] || "Phonétique à compléter";
+
+  bloc.append(arabe,traduction,phonetique);
+  zone.appendChild(bloc);
+ });
+}
+
+afficherCompteur();
+afficherCategories();
+afficherCategorie(0);
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="sync.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

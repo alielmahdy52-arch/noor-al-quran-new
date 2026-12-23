@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Mes progrès - Lumière Islamique</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px 18px 40px;
+ background:#090909;color:#f5f5f5;
+ font-family:Arial,sans-serif;
+}
+header{display:flex;align-items:center;justify-content:space-between}
+button{
+ padding:12px 17px;border-radius:15px;
+ background:#202020;color:white;border:1px solid #555;
+ cursor:pointer;
+}
+h1{text-align:center;color:#ddd;margin-top:30px}
+.intro{text-align:center;color:#aaa}
+.card{
+ background:#151515;border:1px solid #444;
+ border-radius:18px;padding:18px;margin:15px 0;
+}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{text-align:center}
+.stat strong{
+ display:block;font-size:28px;color:#ddd;margin:10px;
+}
+h2{font-size:18px;color:#ddd}
+.barre{
+ height:12px;background:#333;border-radius:20px;overflow:hidden;
+}
+#remplissage{height:100%;width:0%;background:#b9a477}
+li{padding:9px 0;color:#ccc;border-bottom:1px solid #333}
+.muted{color:#999;font-size:13px}
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<header>
+ <button onclick="location.href='index.html'">← Accueil</button>
+ <span>🌙 Lumière Islamique</span>
+</header>
+
+<h1>🌟 Mes progrès</h1>
+<p class="intro">Chaque lecture est un pas en avant.</p>
+
+<section class="card stats">
+ <div class="stat">
+  📖
+  <strong id="total">0</strong>
+  Sourates lues
+ </div>
+ <div class="stat">
+  📅
+  <strong id="jours">0</strong>
+  Jours de lecture
+ </div>
+ <div class="stat">
+  🔥
+  <strong id="serie">0</strong>
+  Jours de série
+ </div>
+ <div class="stat">
+  🌟
+  <strong id="pourcentage">0%</strong>
+  Progression
+ </div>
+</section>
+
+<section class="card">
+ <h2>🎯 Mon objectif quotidien</h2>
+ <p class="muted">Choisis le nombre de versets que tu souhaites lire chaque jour.</p>
+ <select id="objectifVersets">
+  <option value="5">5 versets par jour</option>
+  <option value="10">10 versets par jour</option>
+  <option value="20">20 versets par jour</option>
+  <option value="50">50 versets par jour</option>
+ </select>
+ <p id="compteurVersets">0 verset lu aujourd'hui</p>
+ <div class="barre">
+  <div id="remplissageVersets" style="height:100%;width:0%;background:#20c987"></div>
+ </div>
+ <p id="detailObjectif" class="muted">Objectif : 10 versets</p>
+</section>
+
+<section class="card">
+ <h2>📊 Progression du Coran</h2>
+ <div class="barre"><div id="remplissage"></div></div>
+ <p id="detail" class="muted">0 sourate sur 114</p>
+</section>
+
+<section class="card">
+ <h2>📚 Historique des lectures</h2>
+ <ul id="historique">
+  <li>Aucune lecture enregistrée pour le moment.</li>
+ </ul>
+</section>
+
+<script>
+const CLE="noorHistoriqueLectures";
+const CLE_VERSETS="noorVersetsLus";
+const CLE_OBJECTIF="noorObjectifVersets";
+
+function afficherObjectifQuotidien(){
+ const aujourdHui=new Date().toLocaleDateString("fr-CA");
+ let versets=[];
+
+ try{
+  versets=JSON.parse(localStorage.getItem(CLE_VERSETS)||"[]");
+  if(!Array.isArray(versets))versets=[];
+ }catch(e){versets=[];}
+
+ const lus=[...new Map(
+  versets
+   .filter(x=>x.date===aujourdHui)
+   .map(x=>[x.sourate+"-"+x.verset,x])
+ ).values()];
+
+ let objectif=Number(localStorage.getItem(CLE_OBJECTIF))||10;
+ if(![5,10,20,50].includes(objectif))objectif=10;
+
+ const select=document.getElementById("objectifVersets");
+ select.value=String(objectif);
+
+ const total=lus.length;
+ const pourcentage=Math.min(100,Math.round(total/objectif*100));
+
+ document.getElementById("compteurVersets").textContent=
+  total+" verset(s) lu(s) aujourd'hui";
+ document.getElementById("remplissageVersets").style.width=
+  pourcentage+"%";
+ document.getElementById("detailObjectif").textContent=
+  total>=objectif
+   ?"🎉 Objectif quotidien atteint ! ("+objectif+" versets)"
+   :"Objectif : "+objectif+" versets — encore "+(objectif-total)+" à lire";
+}
+
+document.getElementById("objectifVersets").addEventListener("change",e=>{
+ localStorage.setItem(CLE_OBJECTIF,e.target.value);
+ afficherObjectifQuotidien();
+});
+
+function afficherProgres(){
+ let lectures=[];
+ try{
+  lectures=JSON.parse(localStorage.getItem(CLE)||"[]");
+  if(!Array.isArray(lectures))lectures=[];
+ }catch(e){lectures=[];}
+
+ const noms=[...new Set(lectures.map(x=>x.sourate))];
+ const jours=[...new Set(lectures.map(x=>x.date))];
+ const total=noms.length;
+ const progression=Math.round(total/114*100);
+
+ document.getElementById("total").textContent=total;
+ document.getElementById("jours").textContent=jours.length;
+ document.getElementById("serie").textContent=jours.length;
+ document.getElementById("pourcentage").textContent=progression+"%";
+ document.getElementById("remplissage").style.width=progression+"%";
+ document.getElementById("detail").textContent=
+  total+" sourate(s) sur 114";
+
+ const liste=document.getElementById("historique");
+ liste.innerHTML="";
+
+ if(!lectures.length){
+  liste.innerHTML="<li>Aucune lecture enregistrée pour le moment.</li>";
+  return;
+ }
+
+ lectures.slice().reverse().forEach(x=>{
+  const li=document.createElement("li");
+  li.textContent=x.sourate+" — "+x.date;
+  liste.appendChild(li);
+ });
+}
+
+afficherProgres();
+afficherObjectifQuotidien();
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="sync.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

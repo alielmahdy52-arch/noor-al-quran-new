@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noor Al-Quran - Horaires de prière</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#090909;color:#eee;font-family:Arial}
+h1{text-align:center;color:#C0C0C0}
+h2{font-size:19px;color:#C0C0C0}
+.panel{background:#151515;border:1px solid #555;border-radius:14px;padding:15px;margin:14px 0}
+input,select,button{width:100%;padding:13px;margin:6px 0;background:#202020;color:#eee;border:1px solid #666;border-radius:9px;font-size:15px}
+button{cursor:pointer}
+.info{color:#aaa}
+.horaire{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #444}
+</style>
+</head>
+<body>
+
+<h1>🕌 Noor Al-Quran</h1>
+<p style="text-align:center;color:#aaa">Horaires de prière</p>
+
+<div class="panel">
+<h2>📍 Ma localisation</h2>
+<p class="info" id="villeChoisiePriere">Aucune ville sélectionnée.</p>
+<button id="localiserPriere">📍 Me localiser automatiquement</button>
+<input id="rechercheVillePriere" placeholder="Exemple : Dakar">
+<button id="chercherVillePriere">🔎 Rechercher une ville</button>
+<select id="resultatsVillesPriere" style="display:none">
+<option value="">Choisis une ville</option>
+</select>
+</div>
+
+<div class="panel">
+<h2>🕌 Les cinq prières</h2>
+<div id="listeHorairesPriere" class="info">
+Les horaires apparaîtront ici.
+</div>
+<p class="info" id="etatHorairesPriere"></p>
+</div>
+
+
+<div class="panel">
+<h2>🔊 Alarme Adhan</h2>
+<p class="info">Choisis les prières pour lesquelles tu souhaites entendre l'Adhan.</p>
+<div id="listeAlarmesAdhan"></div>
+<label for="volumeAdhan">Volume de l'Adhan</label>
+<input type="range" id="volumeAdhan" min="0" max="100" value="70">
+<button id="activerAdhan">🔔 Activer les alarmes sur cette page</button>
+<button id="testerAdhan">▶ Tester l'Adhan</button>
+<button id="arreterAdhan">⏹ Arrêter l'Adhan</button>
+<p class="info" id="etatAdhan">Les alarmes sont désactivées jusqu'à leur activation.</p>
+<audio id="audioAdhan" src="audio/adhan.mp3" preload="auto"></audio>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const villeTexte=$("villeChoisiePriere");
+const liste=$("listeHorairesPriere");
+const etat=$("etatHorairesPriere");
+const resultats=$("resultatsVillesPriere");
+let villes=[];
+
+const listeAlarmesAdhan=$("listeAlarmesAdhan");
+const audioAdhan=$("audioAdhan");
+const volumeAdhan=$("volumeAdhan");
+const etatAdhan=$("etatAdhan");
+const PRIERES_ADHAN=[
+ {key:"Fajr",label:"Fajr (Aube)"},
+ {key:"Dhuhr",label:"Dhuhr (Midi)"},
+ {key:"Asr",label:"Asr (Après-midi)"},
+ {key:"Maghrib",label:"Maghrib (Coucher du soleil)"},
+ {key:"Isha",label:"Isha (Nuit)"}
+];
+let horairesAdhan=null;
+let alarmesAutorisees=false;
+
+function lirePreferencesAdhan(){
+ try{
+  const p=JSON.parse(localStorage.getItem("noorAlarmesAdhan")||"{}");
+  return p;
+ }catch(e){return {};}
+}
+
+function afficherOptionsAdhan(){
+ const preferences=lirePreferencesAdhan();
+ listeAlarmesAdhan.innerHTML=PRIERES_ADHAN.map(p=>
+  '<label style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #444">'+
+  '<input type="checkbox" data-priere="'+p.key+'" style="width:auto;margin:0" '+
+  (preferences[p.key]!==false?'checked':'')+'>'+
+  '<span>'+p.label+'</span></label>'
+ ).join("");
+}
+
+afficherOptionsAdhan();
+
+listeAlarmesAdhan.addEventListener("change",()=>{
+ const preferences={};
+ listeAlarmesAdhan.querySelectorAll("input[data-priere]").forEach(c=>{
+  preferences[c.dataset.priere]=c.checked;
+ });
+ localStorage.setItem("noorAlarmesAdhan",JSON.stringify(preferences));
+});
+
+volumeAdhan.addEventListener("input",()=>{
+ audioAdhan.volume=Number(volumeAdhan.value)/100;
+ localStorage.setItem("noorVolumeAdhan",volumeAdhan.value);
+});
+
+const volumeSauve=localStorage.getItem("noorVolumeAdhan");
+if(volumeSauve!==null)volumeAdhan.value=volumeSauve;
+audioAdhan.volume=Number(volumeAdhan.value)/100;
+
+$("activerAdhan").addEventListener("click",()=>{
+ audioAdhan.muted=true;
+ audioAdhan.currentTime=0;
+ audioAdhan.play().then(()=>{
+  audioAdhan.pause();
+  audioAdhan.currentTime=0;
+  audioAdhan.muted=false;
+  alarmesAutorisees=true;
+  etatAdhan.textContent="✅ Alarmes activées. Garde cette page ouverte.";
+ }).catch(()=>{
+  audioAdhan.muted=false;
+  etatAdhan.textContent="Impossible d'autoriser le son. Vérifie le navigateur et réessaie.";
+ });
+});
+
+$("testerAdhan").addEventListener("click",()=>{
+ audioAdhan.muted=false;
+ audioAdhan.volume=Number(volumeAdhan.value)/100;
+ audioAdhan.currentTime=0;
+ audioAdhan.play().then(()=>{
+  etatAdhan.textContent="Lecture de test de l'Adhan.";
+ }).catch(()=>{
+  etatAdhan.textContent="Lecture bloquée. Appuie d'abord sur Activer les alarmes.";
+ });
+});
+
+$("arreterAdhan").addEventListener("click",()=>{
+ audioAdhan.pause();
+ audioAdhan.currentTime=0;
+ etatAdhan.textContent="Adhan arrêté.";
+});
+
+function verifierAlarmesAdhan(){
+ if(!alarmesAutorisees||!horairesAdhan||!audioAdhan.paused)return;
+ const maintenant=new Date();
+ const heureActuelle=String(maintenant.getHours()).padStart(2,"0")+":"+
+ String(maintenant.getMinutes()).padStart(2,"0");
+ const preferences=lirePreferencesAdhan();
+
+ for(const p of PRIERES_ADHAN){
+  if(preferences[p.key]===false)continue;
+  const heurePriere=String(horairesAdhan[p.key]||"").slice(0,5);
+  const cleLecture=dateDuJour()+"_"+p.key;
+
+  if(heurePriere===heureActuelle&&
+     localStorage.getItem("noorDernierAdhan")!==cleLecture){
+   localStorage.setItem("noorDernierAdhan",cleLecture);
+   audioAdhan.currentTime=0;
+   audioAdhan.volume=Number(volumeAdhan.value)/100;
+   audioAdhan.play().then(()=>{
+    etatAdhan.textContent="🔊 Adhan en cours : "+p.label;
+   }).catch(()=>{
+    etatAdhan.textContent="Le navigateur a bloqué la lecture de l'Adhan.";
+   });
+   break;
+  }
+ }
+}
+
+setInterval(verifierAlarmesAdhan,5000);
+
+
+function cleCache(ville,date){
+return "noorHoraires_"+date+"_"+ville.latitude.toFixed(3)+"_"+ville.longitude.toFixed(3);
+}
+
+function afficher(t,mode){
+horairesAdhan=t;
+const noms=[
+["Fajr","Aube"],
+["Dhuhr","Midi"],
+["Asr","Après-midi"],
+["Maghrib","Coucher du soleil"],
+["Isha","Nuit"]
+];
+liste.innerHTML=noms.map(([nom,label])=>
+'<div class="horaire"><span>'+label+'</span><strong>'+t[nom]+'</strong></div>'
+).join("");
+etat.textContent=mode;
+}
+
+function dateDuJour(){
+const d=new Date();
+return String(d.getDate()).padStart(2,"0")+"-"+
+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
+}
+
+async function afficherHoraires(ville){
+villeTexte.textContent="Ville : "+(ville.name||"Ma position")+
+(ville.country?", "+ville.country:"");
+localStorage.setItem("noorVillePriere",JSON.stringify(ville));
+
+const date=dateDuJour();
+const cle=cleCache(ville,date);
+
+try{
+liste.textContent="Chargement des horaires...";
+const url="https://api.aladhan.com/v1/timings/"+date+
+"?latitude="+encodeURIComponent(ville.latitude)+
+"&longitude="+encodeURIComponent(ville.longitude)+
+"&method=3";
+const reponse=await fetch(url);
+if(!reponse.ok)throw new Error("Réseau indisponible");
+const resultat=await reponse.json();
+if(resultat.code!==200)throw new Error("Horaires indisponibles");
+const t=resultat.data.timings;
+localStorage.setItem(cle,JSON.stringify(t));
+afficher(t,"Horaires du jour téléchargés et enregistrés.");
+}catch(e){
+const sauvegarde=localStorage.getItem(cle);
+if(sauvegarde){
+afficher(JSON.parse(sauvegarde),"📴 Horaires enregistrés : mode hors connexion.");
+}else{
+liste.textContent="Aucun horaire enregistré pour aujourd'hui. Connecte-toi une fois à Internet.";
+etat.textContent="La localisation est conservée sur ton téléphone.";
+}
+}
+}
+
+$("localiserPriere").addEventListener("click",()=>{
+if(!navigator.geolocation){
+etat.textContent="La géolocalisation n'est pas disponible.";
+return;
+}
+etat.textContent="Recherche de ta position...";
+navigator.geolocation.getCurrentPosition(
+position=>{
+const ville={
+name:"Ma position GPS",
+country:"",
+latitude:position.coords.latitude,
+longitude:position.coords.longitude
+};
+afficherHoraires(ville);
+},
+erreur=>{
+etat.textContent="Localisation refusée ou indisponible. Vérifie l'autorisation GPS.";
+},
+{enableHighAccuracy:true,timeout:15000,maximumAge:60000}
+);
+});
+
+$("chercherVillePriere").addEventListener("click",async()=>{
+const nom=$("rechercheVillePriere").value.trim();
+if(!nom){
+etat.textContent="Écris le nom d'une ville.";
+return;
+}
+etat.textContent="Recherche de la ville...";
+resultats.style.display="none";
+try{
+const url="https://geocoding-api.open-meteo.com/v1/search?name="+
+encodeURIComponent(nom)+"&count=10&language=fr&format=json";
+const reponse=await fetch(url);
+if(!reponse.ok)throw new Error();
+const data=await reponse.json();
+villes=data.results||[];
+resultats.innerHTML='<option value="">Choisis une ville</option>';
+villes.forEach((v,i)=>{
+const option=document.createElement("option");
+option.value=String(i);
+option.textContent=v.name+
+(v.admin1?" - "+v.admin1:"")+
+(v.country?" ("+v.country+")":"");
+resultats.appendChild(option);
+});
+resultats.style.display=villes.length?"block":"none";
+etat.textContent=villes.length?"Choisis ta ville dans la liste.":"Aucune ville trouvée.";
+}catch(e){
+etat.textContent="Recherche impossible sans connexion Internet.";
+}
+});
+
+resultats.addEventListener("change",()=>{
+const v=villes[Number(resultats.value)];
+if(v)afficherHoraires(v);
+});
+
+try{
+const ancienne=JSON.parse(localStorage.getItem("noorVillePriere"));
+if(ancienne&&Number.isFinite(Number(ancienne.latitude))&&Number.isFinite(Number(ancienne.longitude))){
+afficherHoraires(ancienne);
+}
+}catch(e){}
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+<script src="sync.js"></script>
+<script src="theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>Quiz de la prière - Noor Al-Quran</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+body{background:#090909;color:#fff;font-family:Arial,sans-serif;padding:18px}
+.quiz{max-width:600px;margin:25px auto;background:#191919;border:1px solid #777;border-radius:16px;padding:20px}
+h1,.argent{color:#C0C0C0}
+button{width:100%;padding:14px;margin:8px 0;border:1px solid #888;border-radius:10px;background:#292929;color:white;font-size:16px}
+button:disabled{opacity:.65}
+button:active{background:#555}
+.retour{display:inline-block;color:#C0C0C0;margin-bottom:15px}
+#resultat{min-height:28px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="quiz">
+<a class="retour" href="index.html">← Retour à l'accueil</a>
+<h1>Quiz de la prière</h1>
+<p>Teste tes connaissances avec ces 50 questions.</p>
+<p id="progression" class="argent"></p>
+<h2 id="question"></h2>
+<div id="choix"></div>
+<p id="resultat" aria-live="polite"></p>
+<button id="suivant" onclick="suivant()" hidden>Question suivante</button>
+<p id="score" class="argent"></p>
+</div>
+
+<script>
+const questions = [
+{q:"Combien de prières obligatoires y a-t-il chaque jour ?",c:["3","4","5","6"],r:2},
+{q:"Comment appelle-t-on les ablutions avant la prière ?",c:["Woudou","Adhan","Dhikr","Hajj"],r:0},
+{q:"Vers quoi les musulmans se tournent-ils pendant la prière ?",c:["La lune","La Kaaba","Le soleil","Une montagne"],r:1},
+{q:"Comment appelle-t-on une unité de prière ?",c:["Sourate","Rak'a","Hadith","Adhan"],r:1},
+{q:"Combien de rak'ahs comporte la prière de Fajr obligatoire ?",c:["2","3","4","5"],r:0},
+{q:"Combien de rak'ahs comporte la prière de Maghrib obligatoire ?",c:["2","3","4","5"],r:1},
+{q:"Combien de rak'ahs comporte la prière de Dhuhr obligatoire ?",c:["2","3","4","5"],r:3},
+{q:"Combien de rak'ahs comporte la prière de Asr obligatoire ?",c:["2","3","4","5"],r:3},
+{q:"Combien de rak'ahs comporte la prière de Isha obligatoire ?",c:["2","3","4","5"],r:3},
+{q:"Comment appelle-t-on l'appel à la prière ?",c:["Adhan","Woudou","Salam","Tashahhud"],r:0},
+
+{q:"Quelle prière est accomplie à l'aube ?",c:["Dhuhr","Fajr","Maghrib","Isha"],r:1},
+{q:"Quelle prière est accomplie après le coucher du soleil ?",c:["Fajr","Asr","Maghrib","Dhuhr"],r:2},
+{q:"Quelle prière est accomplie au milieu de la journée ?",c:["Dhuhr","Isha","Fajr","Maghrib"],r:0},
+{q:"Quelle prière est accomplie l'après-midi ?",c:["Fajr","Asr","Isha","Maghrib"],r:1},
+{q:"Quelle prière est accomplie la nuit ?",c:["Dhuhr","Fajr","Isha","Asr"],r:2},
+{q:"Comment appelle-t-on la position où l'on s'incline ?",c:["Rukû","Sujûd","Qiyâm","Salam"],r:0},
+{q:"Comment appelle-t-on la prosternation ?",c:["Adhan","Sujûd","Woudou","Iqama"],r:1},
+{q:"Comment appelle-t-on la position debout dans la prière ?",c:["Qiyâm","Rukû","Sujûd","Tashahhud"],r:0},
+{q:"Comment appelle-t-on le témoignage récité en position assise ?",c:["Adhan","Tashahhud","Iqama","Woudou"],r:1},
+{q:"Quel mot désigne la salutation de fin de prière ?",c:["Salam","Adhan","Rukû","Sujûd"],r:0},
+
+{q:"Quel livre les musulmans récitent-ils pendant la prière ?",c:["La Torah","Le Coran","Un dictionnaire","Un journal"],r:1},
+{q:"Quelle sourate est récitée dans chaque rak'a ?",c:["Al-Fatiha","Al-Falaq uniquement","An-Nas uniquement","Al-Ikhlas uniquement"],r:0},
+{q:"Quelle est la première sourate du Coran ?",c:["Al-Baqara","Al-Fatiha","Al-Ikhlas","An-Nas"],r:1},
+{q:"Dans quelle langue le Coran a-t-il été révélé ?",c:["Français","Wolof","Arabe","Anglais"],r:2},
+{q:"Quel est le nom de la direction de la prière ?",c:["Qibla","Hijra","Sunna","Zakat"],r:0},
+{q:"Quel lieu se trouve au centre de la mosquée sacrée de La Mecque ?",c:["La Kaaba","Le mont Uhud","La mosquée de Médine","Le mont Sinaï"],r:0},
+{q:"Que fait-on avant la prière lorsqu'on a besoin des ablutions ?",c:["On mange","On fait le woudou","On dort","On voyage"],r:1},
+{q:"Quelle partie du corps est lavée pendant les ablutions ?",c:["Le visage","Le dos uniquement","Les cheveux uniquement","Les épaules uniquement"],r:0},
+{q:"Pendant les ablutions, que fait-on des bras ?",c:["On les lave jusqu'aux coudes","On les couvre","On les parfume","On ne les touche pas"],r:0},
+{q:"Pendant les ablutions, quelle partie de la tête est essuyée ?",c:["Le front seulement","La tête","Le cou uniquement","Les oreilles uniquement"],r:1},
+
+{q:"Quelle partie du corps est lavée jusqu'aux chevilles pendant les ablutions ?",c:["Les mains","Les pieds","Les épaules","Le visage"],r:1},
+{q:"Comment appelle-t-on l'appel annonçant le début de la prière en groupe ?",c:["Iqama","Zakat","Hajj","Tafsir"],r:0},
+{q:"Comment appelle-t-on la personne qui dirige la prière en groupe ?",c:["Imam","Muadhdhin","Voyageur","Marchand"],r:0},
+{q:"Comment appelle-t-on la personne qui fait l'appel à la prière ?",c:["Imam","Muadhdhin","Muezzin","Qari"],r:2},
+{q:"Quel est le mois du jeûne obligatoire pour les musulmans ?",c:["Muharram","Ramadan","Shawwal","Rajab"],r:1},
+{q:"La prière du vendredi en assemblée s'appelle :",c:["Jumu'a","Tarawih","Witr","Duha"],r:0},
+{q:"Dans quel lieu les musulmans se réunissent-ils souvent pour prier en groupe ?",c:["Une mosquée","Un marché","Une gare","Un stade"],r:0},
+{q:"Quel vêtement doit respecter la pudeur pendant la prière ?",c:["Un vêtement convenable","Un déguisement","Un vêtement transparent","Aucun vêtement"],r:0},
+{q:"Dans quelle direction prie-t-on depuis le Sénégal ?",c:["Vers la Kaaba","Vers le nord uniquement","Vers l'océan","Vers le soleil levant"],r:0},
+{q:"Quel est le nom de la prière supplémentaire accomplie pendant les nuits de Ramadan ?",c:["Tarawih","Jumu'a","Fajr","Asr"],r:0},
+
+{q:"Que signifie le mot Dhikr ?",c:["Rappel d'Allah","Voyage","Commerce","Repas"],r:0},
+{q:"Quel mot prononce-t-on pour glorifier Allah ?",c:["SubhanAllah","Bonjour","Merci","Au revoir"],r:0},
+{q:"Quelle formule signifie qu'Allah est le plus grand ?",c:["Alhamdulillah","Allahu Akbar","Astaghfirullah","SubhanAllah"],r:1},
+{q:"Quelle formule signifie louange à Allah ?",c:["Alhamdulillah","Allahu Akbar","Bismillah","Assalamu alaykum"],r:0},
+{q:"Que dit-on généralement pour demander pardon à Allah ?",c:["Astaghfirullah","Allahu Akbar","SubhanAllah","Ahlan"],r:0},
+{q:"Que signifie le mot Salah ?",c:["La prière","Le jeûne","Le pèlerinage","L'aumône"],r:0},
+{q:"Combien de prières obligatoires composent la journée musulmane ?",c:["Deux","Trois","Cinq","Sept"],r:2},
+{q:"Quel est le nom de la prière obligatoire de l'après-midi ?",c:["Asr","Fajr","Isha","Maghrib"],r:0},
+{q:"Quel est le nom de la prière obligatoire du soir ?",c:["Dhuhr","Isha","Fajr","Asr"],r:1},
+{q:"Quel est le nom de la prière obligatoire de l'aube ?",c:["Maghrib","Isha","Fajr","Dhuhr"],r:2}
+];
+
+let numero=0;
+let points=0;
+let repondu=false;
+
+function afficher(){
+ const q=questions[numero];
+ document.getElementById("progression").textContent=
+ "Question "+(numero+1)+" sur "+questions.length;
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("choix").innerHTML="";
+ document.getElementById("resultat").textContent="";
+ document.getElementById("suivant").hidden=true;
+ repondu=false;
+
+ q.c.forEach((choix,index)=>{
+  const bouton=document.createElement("button");
+  bouton.textContent=choix;
+  bouton.onclick=()=>verifier(index);
+  document.getElementById("choix").appendChild(bouton);
+ });
+}
+
+function verifier(index){
+ if(repondu)return;
+ repondu=true;
+ const bonne=questions[numero].r;
+
+ if(index===bonne){
+  points++;
+  document.getElementById("resultat").textContent="Bonne réponse !";
+ }else{
+  document.getElementById("resultat").textContent=
+  "Pas tout à fait. Bonne réponse : "+questions[numero].c[bonne]+".";
+ }
+
+ document.querySelectorAll("#choix button").forEach(b=>b.disabled=true);
+ document.getElementById("suivant").hidden=false;
+ document.getElementById("suivant").textContent=
+ numero===questions.length-1?"Voir mon résultat":"Question suivante";
+}
+
+function suivant(){
+ if(!repondu)return;
+ numero++;
+
+ if(numero<questions.length){
+  afficher();
+ }else{
+  document.querySelector(".quiz").innerHTML=
+   '<a class="retour" href="index.html">← Retour à l’accueil</a>'+
+   '<h1>Quiz terminé !</h1>'+
+   '<h2 class="argent">Ton résultat : '+points+' / '+questions.length+'</h2>'+
+   '<p>Bravo pour ta participation ! Continue à apprendre.</p>'+
+   '<button onclick="location.reload()">Recommencer le quiz</button>';
+ }
+}
+
+afficher();
+</script>
+<script src="theme.js"></script>
+</body>
+</html>

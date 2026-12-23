@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Les 99 noms d’Allah - Noor Al-Quran</title>
+<link rel="stylesheet" href="theme.css">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:15px;
+ padding-bottom:35px;
+ background:#090909;
+ color:#eeeeee;
+ font-family:Arial,sans-serif;
+}
+
+.retour{
+ display:block;
+ color:#C0C0C0;
+ text-decoration:none;
+ margin:8px 0 22px;
+ font-size:15px;
+}
+
+h1{
+ text-align:center;
+ color:#C0C0C0;
+ font-size:25px;
+ margin:15px 0;
+}
+
+.intro{
+ text-align:center;
+ color:#b8b8b8;
+ font-size:14px;
+ line-height:1.7;
+}
+
+.panel{
+ background:#151515;
+ border:1px solid #444;
+ border-radius:14px;
+ padding:15px;
+ margin:15px 0;
+}
+
+h2{
+ color:#C0C0C0;
+ font-size:18px;
+}
+
+input{
+ width:100%;
+ padding:13px;
+ border-radius:10px;
+ border:1px solid #555;
+ background:#090909;
+ color:white;
+ font-size:15px;
+}
+
+button{
+ padding:11px 13px;
+ border-radius:9px;
+ border:1px solid #777;
+ background:#202020;
+ color:#eeeeee;
+ font-size:14px;
+ cursor:pointer;
+}
+
+button:active{
+ background:#383838;
+}
+
+.filtres{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:8px;
+ margin-top:12px;
+}
+
+.filtres button.active{
+ background:#C0C0C0;
+ color:#090909;
+}
+
+.progression{
+ height:10px;
+ background:#333;
+ border-radius:20px;
+ overflow:hidden;
+ margin:12px 0 7px;
+}
+
+.progression div{
+ height:100%;
+ width:0;
+ background:#C0C0C0;
+ transition:width .3s;
+}
+
+.compteur{
+ color:#C0C0C0;
+ font-size:14px;
+ text-align:center;
+}
+
+.nom-card{
+ background:#151515;
+ border:1px solid #444;
+ border-radius:13px;
+ padding:15px;
+ margin:13px 0;
+}
+
+.nom-haut{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+
+.numero{
+ color:#999;
+ font-size:13px;
+}
+
+.arabe{
+ font-size:30px;
+ line-height:1.8;
+ text-align:center;
+ color:#eeeeee;
+ margin:15px 0 5px;
+ direction:rtl;
+}
+
+.phonetique{
+ text-align:center;
+ color:#C0C0C0;
+ font-size:15px;
+ margin:5px 0 12px;
+}
+
+.signification{
+ text-align:center;
+ font-size:17px;
+ font-weight:bold;
+ color:#eeeeee;
+}
+
+.explication{
+ color:#bdbdbd;
+ font-size:14px;
+ line-height:1.6;
+ text-align:center;
+}
+
+.actions{
+ display:flex;
+ justify-content:center;
+ gap:9px;
+ flex-wrap:wrap;
+ margin-top:13px;
+}
+
+.actions button{
+ flex:1;
+ min-width:115px;
+}
+
+.actions .appris{
+ background:#C0C0C0;
+ color:#090909;
+}
+
+.vide{
+ text-align:center;
+ color:#aaa;
+ padding:25px 5px;
+}
+
+.source{
+ color:#999;
+ font-size:12px;
+ line-height:1.6;
+ text-align:center;
+ margin-top:25px;
+}
+
+html[data-theme="clair"] body{
+ background:#f4f5f7 !important;
+ color:#20242b !important;
+}
+
+html[data-theme="clair"] .panel,
+html[data-theme="clair"] .nom-card{
+ background:#fff !important;
+ color:#20242b !important;
+ border-color:#d5d9df !important;
+}
+
+html[data-theme="clair"] h1,
+html[data-theme="clair"] h2,
+html[data-theme="clair"] .arabe,
+html[data-theme="clair"] .signification{
+ color:#303741 !important;
+}
+
+html[data-theme="clair"] .intro,
+html[data-theme="clair"] .explication,
+html[data-theme="clair"] .source{
+ color:#59616c !important;
+}
+
+html[data-theme="clair"] input{
+ background:#fff;
+ color:#20242b;
+ border-color:#cbd2dc;
+}
+
+html[data-theme="clair"] button{
+ background:#e9edf2;
+ color:#20242b;
+ border-color:#cbd2dc;
+}
+
+html[data-theme="clair"] .filtres button.active,
+html[data-theme="clair"] .actions .appris{
+ background:#303741;
+ color:white;
+}
+</style>
+</head>
+
+<body>
+
+<a class="retour" href="index.html">← Retour à l’accueil</a>
+
+<h1>☾ Les 99 noms d’Allah</h1>
+
+<p class="intro">
+Découvrez les beaux noms d’Allah, leur signification
+et leur transcription phonétique.
+</p>
+
+<div class="panel">
+ <h2>Ma progression</h2>
+ <div class="compteur" id="compteur">0 nom appris sur 99</div>
+ <div class="progression">
+  <div id="barre"></div>
+ </div>
+ <p class="compteur" id="pourcentage">0 %</p>
+</div>
+
+<div class="panel">
+ <h2>Rechercher un nom</h2>
+ <input
+  id="recherche"
+  type="search"
+  placeholder="Arabe, phonétique ou signification..."
+ >
+ <div class="filtres">
+  <button class="active" data-filtre="tout">Tous</button>
+  <button data-filtre="non">À apprendre</button>
+  <button data-filtre="oui">Appris</button>
+ </div>
+</div>
+
+<div id="listeNoms"></div>
+
+<p class="source">
+Liste courante des 99 noms d’Allah.
+Les traductions françaises sont des explications du sens,
+et non des définitions exhaustives.
+<br>
+Source de référence :
+Islamic Relief Canada.
+</p>
+
+<script>
+"use strict";
+
+const noms = [
+["الرَّحْمَنُ","Ar-Rahman","Le Tout Miséricordieux"],
+["الرَّحِيمُ","Ar-Rahim","Le Très Miséricordieux"],
+["الْمَلِكُ","Al-Malik","Le Souverain"],
+["الْقُدُّوسُ","Al-Quddus","Le Très Saint"],
+["السَّلاَمُ","As-Salam","La Source de paix"],
+["الْمُؤْمِنُ","Al-Mu'min","Celui qui accorde la sécurité"],
+["الْمُهَيْمِنُ","Al-Muhaymin","Le Protecteur et le Gardien"],
+["الْعَزِيزُ","Al-Aziz","Le Tout-Puissant"],
+["الْجَبَّارُ","Al-Jabbar","Le Dominateur"],
+["الْمُتَكَبِّرُ","Al-Mutakabbir","Le Suprême"],
+["الْخَالِقُ","Al-Khaliq","Le Créateur"],
+["الْبَارِئُ","Al-Bari","Le Créateur parfait"],
+["الْمُصَوِّرُ","Al-Musawwir","Celui qui donne les formes"],
+["الْغَفَّارُ","Al-Ghaffar","Le Grand Pardonneur"],
+["الْقَهَّارُ","Al-Qahhar","Le Dominateur absolu"],
+["الْوَهَّابُ","Al-Wahhab","Le Donateur généreux"],
+["الرَّزَّاقُ","Ar-Razzaq","Le Pourvoyeur"],
+["الْفَتَّاحُ","Al-Fattah","Celui qui ouvre les portes"],
+["الْعَلِيمُ","Al-Alim","L'Omniscient"],
+["الْقَابِضُ","Al-Qabid","Celui qui retient"],
+["الْبَاسِطُ","Al-Basit","Celui qui étend Sa générosité"],
+["الْخَافِضُ","Al-Khafid","Celui qui abaisse"],
+["الرَّافِعُ","Ar-Rafi","Celui qui élève"],
+["الْمُعِزُّ","Al-Muizz","Celui qui honore"],
+["الْمُذِلُّ","Al-Mudhill","Celui qui abaisse les orgueilleux"],
+["السَّمِيعُ","As-Sami","Celui qui entend tout"],
+["الْبَصِيرُ","Al-Basir","Celui qui voit tout"],
+["الْحَكَمُ","Al-Hakam","Le Juge"],
+["الْعَدْلُ","Al-Adl","Le Juste"],
+["اللَّطِيفُ","Al-Latif","Le Subtil et le Bienveillant"],
+["الْخَبِيرُ","Al-Khabir","Le Parfaitement Informé"],
+["الْحَلِيمُ","Al-Halim","Le Clément"],
+["الْعَظِيمُ","Al-Azim","L'Immense"],
+["الْغَفُورُ","Al-Ghafur","Le Très Pardonneur"],
+["الشَّكُورُ","Ash-Shakur","Celui qui récompense abondamment"],
+["الْعَلِيُّ","Al-Ali","Le Très-Haut"],
+["الْكَبِيرُ","Al-Kabir","Le Très-Grand"],
+["الْحَفِيظُ","Al-Hafiz","Le Préservateur"],
+["الْمُقِيتُ","Al-Muqit","Celui qui nourrit et soutient"],
+["الْحَسِيبُ","Al-Hasib","Celui qui suffit et tient compte"],
+["الْجَلِيلُ","Al-Jalil","Le Majestueux"],
+["الْكَرِيمُ","Al-Karim","Le Très Généreux"],
+["الرَّقِيبُ","Ar-Raqib","Le Vigilant"],
+["الْمُجِيبُ","Al-Mujib","Celui qui exauce"],
+["الْوَاسِعُ","Al-Wasi","L'Immense dans Sa grâce"],
+["الْحَكِيمُ","Al-Hakim","Le Sage"],
+["الْوَدُودُ","Al-Wadud","Le Très Aimant"],
+["الْمَجِيدُ","Al-Majid","Le Glorieux"],
+["الْبَاعِثُ","Al-Baith","Celui qui ressuscite"],
+["الشَّهِيدُ","Ash-Shahid","Le Témoin"],
+["الْحَقُّ","Al-Haqq","La Vérité"],
+["الْوَكِيلُ","Al-Wakil","Le Garant"],
+["الْقَوِيُّ","Al-Qawiyy","Le Très Fort"],
+["الْمَتِينُ","Al-Matin","L'Inébranlable"],
+["الْوَلِيُّ","Al-Waliyy","Le Protecteur"],
+["الْحَمِيدُ","Al-Hamid","Le Digne de louange"],
+["الْمُحْصِي","Al-Muhsi","Celui qui dénombre toute chose"],
+["الْمُبْدِئُ","Al-Mubdi","L'Initiateur"],
+["الْمُعِيدُ","Al-Muid","Celui qui fait revenir"],
+["الْمُحْيِي","Al-Muhyi","Celui qui donne la vie"],
+["الْمُمِيتُ","Al-Mumit","Celui qui donne la mort"],
+["الْحَيُّ","Al-Hayy","Le Vivant"],
+["الْقَيُّومُ","Al-Qayyum","Celui qui subsiste par Lui-même"],
+["الْوَاجِدُ","Al-Wajid","Celui qui ne manque de rien"],
+["الْمَاجِدُ","Al-Majid","Le Noble et Glorieux"],
+["الْوَاحِدُ","Al-Wahid","L'Unique"],
+["الْأَحَدُ","Al-Ahad","L'Un, l'Unique"],
+["الصَّمَدُ","As-Samad","Celui dont tous ont besoin"],
+["الْقَادِرُ","Al-Qadir","Le Tout-Capable"],
+["الْمُقْتَدِرُ","Al-Muqtadir","Le Tout-Puissant"],
+["الْمُقَدِّمُ","Al-Muqaddim","Celui qui fait avancer"],
+["الْمُؤَخِّرُ","Al-Muakhkhir","Celui qui retarde"],
+["الْأَوَّلُ","Al-Awwal","Le Premier"],
+["الْآخِرُ","Al-Akhir","Le Dernier"],
+["الظَّاهِرُ","Az-Zahir","L'Apparent"],
+["الْبَاطِنُ","Al-Batin","Le Caché"],
+["الْوَالِي","Al-Wali","Le Gouverneur"],
+["الْمُتَعَالِي","Al-Mutaali","Le Très Élevé"],
+["الْبَرُّ","Al-Barr","La Source de bonté"],
+["التَّوَّابُ","At-Tawwab","Celui qui accueille le repentir"],
+["الْمُنْتَقِمُ","Al-Muntaqim","Celui qui rétablit la justice"],
+["الْعَفُوُّ","Al-Afuww","Celui qui efface les fautes"],
+["الرَّؤُوفُ","Ar-Ra'uf","Le Très Compatissant"],
+["مَالِكُ الْمُلْكِ","Malik-ul-Mulk","Le Maître de la royauté"],
+["ذُو الْجَلَالِ وَالْإِكْرَامِ","Dhul-Jalali wal-Ikram","Le Détenteur de majesté et de générosité"],
+["الْمُقْسِطُ","Al-Muqsit","L'Équitable"],
+["الْجَامِعُ","Al-Jami","Celui qui rassemble"],
+["الْغَنِيُّ","Al-Ghaniyy","Le Riche qui se suffit à Lui-même"],
+["الْمُغْنِي","Al-Mughni","Celui qui enrichit"],
+["الْمَانِعُ","Al-Mani","Celui qui protège et empêche"],
+["الضَّارُّ","Ad-Darr","Celui qui a pouvoir sur toute chose"],
+["النَّافِعُ","An-Nafi","Celui qui accorde le bien"],
+["النُّورُ","An-Nur","La Lumière"],
+["الْهَادِي","Al-Hadi","Le Guide"],
+["الْبَدِيعُ","Al-Badi","L'Initiateur sans modèle"],
+["الْبَاقِي","Al-Baqi","L'Éternel"],
+["الْوَارِثُ","Al-Warith","L'Héritier de toute chose"],
+["الرَّشِيدُ","Ar-Rashid","Le Guide vers la droiture"],
+["الصَّبُورُ","As-Sabur","Le Très Patient"]
+];
+
+const CLE = "noorNomsAllahAppris";
+const recherche = document.getElementById("recherche");
+const liste = document.getElementById("listeNoms");
+
+let appris = [];
+let filtre = "tout";
+
+try {
+ const sauvegarde = JSON.parse(localStorage.getItem(CLE) || "[]");
+ if (Array.isArray(sauvegarde)) appris = sauvegarde;
+} catch(erreur) {
+ console.warn("Progression locale indisponible.");
+}
+
+function sauvegarder(){
+ try {
+  localStorage.setItem(CLE, JSON.stringify(appris));
+ } catch(erreur) {
+  console.warn("Impossible de sauvegarder la progression.");
+ }
+}
+
+function ecouterArabe(texte){
+ if(!("speechSynthesis" in window)){
+  alert("La lecture audio n'est pas disponible sur ce navigateur.");
+  return;
+ }
+
+ speechSynthesis.cancel();
+
+ const parole = new SpeechSynthesisUtterance(texte);
+ parole.lang = "ar-SA";
+ parole.rate = 0.75;
+ speechSynthesis.speak(parole);
+}
+
+function actualiserProgression(){
+ const total = appris.length;
+ const pourcentage = Math.round(total / 99 * 100);
+
+ document.getElementById("compteur").textContent =
+  total + " nom appris sur 99";
+
+ document.getElementById("pourcentage").textContent =
+  pourcentage + " %";
+
+ document.getElementById("barre").style.width =
+  pourcentage + "%";
+}
+
+function changerApprentissage(numero){
+ if(appris.includes(numero)){
+  appris = appris.filter(n => n !== numero);
+ } else {
+  appris.push(numero);
+ }
+
+ sauvegarder();
+ afficher();
+}
+
+function afficher(){
+ const mot = recherche.value.trim().toLowerCase();
+
+ const resultats = noms
+  .map((nom,index) => ({nom,index}))
+  .filter(({nom,index}) => {
+   const dejaAppris = appris.includes(index + 1);
+
+   const correspond =
+    nom.join(" ").toLowerCase().includes(mot);
+
+   const correspondFiltre =
+    filtre === "tout" ||
+    (filtre === "oui" && dejaAppris) ||
+    (filtre === "non" && !dejaAppris);
+
+   return correspond && correspondFiltre;
+  });
+
+ liste.innerHTML = "";
+
+ if(resultats.length === 0){
+  liste.innerHTML =
+   '<div class="panel vide">Aucun nom trouvé.</div>';
+  actualiserProgression();
+  return;
+ }
+
+ resultats.forEach(({nom,index}) => {
+  const numero = index + 1;
+  const dejaAppris = appris.includes(numero);
+
+  const carte = document.createElement("article");
+  carte.className = "nom-card";
+
+  const haut = document.createElement("div");
+  haut.className = "nom-haut";
+
+  const numeroTexte = document.createElement("span");
+  numeroTexte.className = "numero";
+  numeroTexte.textContent = "Nom " + numero + " / 99";
+
+  const statut = document.createElement("span");
+  statut.className = "numero";
+  statut.textContent = dejaAppris ? "✓ Appris" : "À apprendre";
+
+  haut.append(numeroTexte,statut);
+
+  const arabe = document.createElement("div");
+  arabe.className = "arabe";
+  arabe.lang = "ar";
+  arabe.textContent = nom[0];
+
+  const phonetique = document.createElement("div");
+  phonetique.className = "phonetique";
+  phonetique.textContent = nom[1];
+
+  const sens = document.createElement("div");
+  sens.className = "signification";
+  sens.textContent = nom[2];
+
+  const explication = document.createElement("p");
+  explication.className = "explication";
+  explication.textContent =
+   "Ce nom nous invite à méditer sur cette perfection d’Allah : " +
+   nom[2].toLowerCase() + ".";
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const audio = document.createElement("button");
+  audio.type = "button";
+  audio.textContent = "🔊 Écouter";
+  audio.addEventListener("click", () => ecouterArabe(nom[0]));
+
+  const boutonAppris = document.createElement("button");
+  boutonAppris.type = "button";
+  boutonAppris.textContent =
+   dejaAppris ? "✓ Appris" : "Marquer appris";
+
+  if(dejaAppris) boutonAppris.classList.add("appris");
+
+  boutonAppris.addEventListener("click", () =>
+   changerApprentissage(numero)
+  );
+
+  actions.append(audio,boutonAppris);
+
+  carte.append(
+   haut,
+   arabe,
+   phonetique,
+   sens,
+   explication,
+   actions
+  );
+
+  liste.appendChild(carte);
+ });
+
+ actualiserProgression();
+}
+
+recherche.addEventListener("input", afficher);
+
+document.querySelectorAll(".filtres button").forEach(bouton => {
+ bouton.addEventListener("click", () => {
+  filtre = bouton.dataset.filtre;
+
+  document.querySelectorAll(".filtres button")
+   .forEach(b => b.classList.remove("active"));
+
+  bouton.classList.add("active");
+  afficher();
+ });
+});
+
+if(noms.length !== 99){
+ console.error("Attention : la liste ne contient pas 99 noms.");
+}
+
+afficher();
+</script>
+
+<script src="theme.js"></script>
+</body>
+</html>

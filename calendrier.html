@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier - Noor Al-Quran</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d19;color:#f1f3fa;
+ font-family:Arial,sans-serif;padding:20px 16px 100px;
+}
+a{color:inherit;text-decoration:none}
+.retour{display:block;color:#63d1d5;margin-bottom:25px}
+.hero{
+ background:#142a35;border:2px solid #55c9ce;
+ border-radius:25px;padding:25px 15px;
+ text-align:center;box-shadow:0 0 20px #42c4ca22;
+}
+.hero .symbole{font-size:35px;color:#62d2d6}
+.hero h2{color:#65d0d4;font-size:18px}
+.hero .date{font-size:25px;font-weight:bold}
+.hero p{color:#70c9cc}
+h1{text-align:center;font-size:23px;margin:28px 0;color:#f2f3fa}
+.calendar{
+ background:#101321;border:1px solid #292d3b;
+ border-radius:23px;padding:18px 12px;margin-top:28px;
+}
+.entete{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:8px;margin-bottom:22px;
+}
+.entete button{
+ background:transparent;border:0;color:#62d2d6;
+ font-size:28px;padding:5px 10px;
+}
+.entete strong{font-size:20px;text-align:center}
+.mois-hijri{text-align:center;color:#8996ad;margin-top:-12px;margin-bottom:25px}
+.jours,.grille{
+ display:grid;grid-template-columns:repeat(7,1fr);
+ text-align:center;gap:5px;
+}
+.jours{color:#8290a9;font-weight:bold;margin-bottom:12px}
+.jour{
+ min-height:51px;border-radius:12px;padding:7px 1px;
+ font-size:15px;font-weight:bold;
+}
+.jour small{
+ display:block;color:#8492aa;font-size:12px;
+ font-weight:normal;margin-top:4px;
+}
+.jour.aujourdhui{
+ border:1px solid #56cbd1;background:#172a36;
+}
+.jour.selection{
+ background:#24535c;border:1px solid #67d9dc;
+}
+.details{
+ margin-top:22px;background:#111522;
+ border:1px solid #292d3b;border-radius:20px;padding:20px;
+}
+.details h2{color:#61cbd0;font-size:18px}
+.details p{color:#aeb8c9;line-height:1.6}
+.evenement{
+ padding:13px 0;border-bottom:1px solid #303544;
+}
+.evenement:last-child{border:0}
+.evenement strong{color:#e5c77e}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#101522;border-top:1px solid #252c3c;
+ display:flex;justify-content:space-around;
+ padding:13px 3px 17px;
+}
+nav a{text-align:center;color:#8997ae;font-size:12px}
+nav span{display:block;font-size:23px;margin-bottom:5px}
+nav .actif{color:#61d0d4}
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<a class="retour" href="index.html">← Retour à l’accueil</a>
+
+<div class="hero">
+ <div class="symbole">☾</div>
+ <h2>DATE HÉGIRIENNE</h2>
+ <div class="date" id="dateHijri">Chargement...</div>
+ <p id="dateComplete">Chargement...</p>
+</div>
+
+<h1>Calendrier islamique</h1>
+
+<div class="calendar">
+ <div class="entete">
+  <button id="precedent">‹</button>
+  <strong id="titreMois"></strong>
+  <button id="suivant">›</button>
+ </div>
+ <div class="mois-hijri" id="titreHijri"></div>
+ <div class="jours">
+  <div>Lun</div><div>Mar</div><div>Mer</div>
+  <div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+ </div>
+ <div class="grille" id="grille"></div>
+</div>
+
+<div class="details">
+ <h2 id="jourSelectionne">Dates importantes</h2>
+ <p id="infoJour">Sélectionne un jour du calendrier pour voir sa date hégirienne.</p>
+</div>
+
+<div class="details">
+ <h2>Les événements islamiques</h2>
+ <div id="listeEvenements">Calcul des dates...</div>
+ <p>Dates estimées selon le calendrier islamique civil. Elles peuvent varier d’un jour selon l’observation du croissant lunaire et les annonces au Sénégal.</p>
+</div>
+
+<nav>
+ <a href="index.html"><span>⌂</span>Accueil</a>
+ <a href="prieres.html"><span>◷</span>Prière</a>
+ <a href="coran.html"><span>▤</span>Coran</a>
+ <a href="sunna.html"><span>▣</span>Hadith</a>
+ <a href="profile.html"><span>☾</span>Profil</a>
+</nav>
+
+<script>
+const maintenant=new Date();
+let moisAffiche=new Date(maintenant.getFullYear(),maintenant.getMonth(),1);
+let dateChoisie=new Date(maintenant);
+
+const formatHijri=new Intl.DateTimeFormat("fr-FR-u-ca-islamic",{
+ day:"numeric",month:"long",year:"numeric"
+});
+const formatMoisHijri=new Intl.DateTimeFormat("fr-FR-u-ca-islamic",{
+ month:"long",year:"numeric"
+});
+
+document.getElementById("dateHijri").textContent=formatHijri.format(maintenant);
+document.getElementById("dateComplete").textContent=
+ maintenant.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+function afficherCalendrier(){
+ const annee=moisAffiche.getFullYear();
+ const mois=moisAffiche.getMonth();
+ document.getElementById("titreMois").textContent=
+ moisAffiche.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+
+ document.getElementById("titreHijri").textContent=
+ formatMoisHijri.format(new Date(annee,mois,15));
+
+ const premier=new Date(annee,mois,1);
+ let decalage=(premier.getDay()+6)%7;
+ const nombre=new Date(annee,mois+1,0).getDate();
+ const grille=document.getElementById("grille");
+ grille.innerHTML="";
+
+ for(let i=0;i<decalage;i++){
+  grille.appendChild(document.createElement("div"));
+ }
+
+ for(let jour=1;jour<=nombre;jour++){
+  const date=new Date(annee,mois,jour);
+  const cellule=document.createElement("div");
+  cellule.className="jour";
+  const memeJour=date.toDateString()===maintenant.toDateString();
+  const selection=date.toDateString()===dateChoisie.toDateString();
+  if(memeJour)cellule.classList.add("aujourdhui");
+  if(selection)cellule.classList.add("selection");
+
+  const petit=formatHijri.format(date).split(" ")[0];
+  cellule.innerHTML=jour+"<small>"+petit+"</small>";
+  cellule.onclick=()=>{
+   dateChoisie=date;
+   afficherCalendrier();
+   afficherDetails();
+  };
+  grille.appendChild(cellule);
+ }
+}
+
+function afficherDetails(){
+ document.getElementById("jourSelectionne").textContent=
+ dateChoisie.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+ document.getElementById("infoJour").textContent=
+ formatHijri.format(dateChoisie)+" (date hégirienne).";
+}
+
+document.getElementById("precedent").onclick=()=>{
+ moisAffiche.setMonth(moisAffiche.getMonth()-1);
+ afficherCalendrier();
+};
+document.getElementById("suivant").onclick=()=>{
+ moisAffiche.setMonth(moisAffiche.getMonth()+1);
+ afficherCalendrier();
+};
+
+afficherCalendrier();
+afficherDetails();
+afficherEvenements();
+
+function afficherEvenements(){
+ const evenements=[
+  {mois:1,jour:1,nom:"Nouvel an hégirien",detail:"1er Mouharram"},
+  {mois:1,jour:10,nom:"Achoura",detail:"10 Mouharram"},
+  {mois:9,jour:1,nom:"Début du Ramadan",detail:"1er Ramadan"},
+  {mois:10,jour:1,nom:"Aïd el-Fitr",detail:"1er Chawwal"},
+  {mois:12,jour:10,nom:"Aïd el-Adha",detail:"10 Dhou al-Hijja"}
+ ];
+ const calendrier=new Intl.DateTimeFormat(
+  "en-u-ca-islamic-civil-nu-latn",
+  {day:"numeric",month:"numeric"}
+ );
+ const formatDate=new Intl.DateTimeFormat("fr-FR",{
+  weekday:"long",day:"numeric",month:"long",year:"numeric"
+ });
+ const debut=new Date();
+ debut.setHours(12,0,0,0);
+ const trouves=[];
+ for(const evenement of evenements){
+  let date=new Date(debut);
+  for(let i=0;i<370;i++){
+   const valeurs={};
+   calendrier.formatToParts(date).forEach(x=>valeurs[x.type]=x.value);
+   if(Number(valeurs.month)===evenement.mois &&
+      Number(valeurs.day)===evenement.jour){
+    trouves.push({...evenement,date:new Date(date)});
+    break;
+   }
+   date.setDate(date.getDate()+1);
+  }
+ }
+ trouves.sort((a,b)=>a.date-b.date);
+ document.getElementById("listeEvenements").innerHTML=
+  trouves.map(e=>`
+   <div class="evenement">
+    <strong>${e.nom}</strong>
+    <p>${e.detail}</p>
+    <p>📅 ${formatDate.format(e.date)}</p>
+   </div>
+  `).join("");
+}
+
+</script>
+  <script src="theme.js"></script>
+</body>
+</html>

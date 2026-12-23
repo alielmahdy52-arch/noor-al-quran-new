@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunna - Lumière Islamique</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:12px;
+ background:#101914;color:#f2f0e8;
+ font-family:Arial,sans-serif;
+}
+a{color:#e5cc91;text-decoration:none}
+.retour{display:block;margin:5px 0 22px;font-size:15px}
+h1{text-align:center;color:#e5cc91;font-size:25px}
+.intro{text-align:center;color:#bac5bb;font-size:14px}
+.panel{
+ background:#1b2921;border:1px solid #405044;
+ border-radius:13px;padding:14px;margin:14px 0;
+}
+h2{font-size:18px;color:#e5cc91}
+input{
+ width:100%;padding:13px;border-radius:9px;
+ border:1px solid #526456;background:#101914;
+ color:white;font-size:15px;
+}
+.categories{
+ display:grid;grid-template-columns:1fr 1fr;gap:9px;
+}
+button{
+ padding:12px 8px;border:1px solid #526456;
+ border-radius:9px;background:#263a2e;
+ color:#f2f0e8;font-size:14px;
+}
+button.active{background:#397052}
+.hadith{border-bottom:1px solid #405044;padding:14px 0}
+.arabe{font-size:23px;line-height:1.9;text-align:right;color:#f1d99d}
+.traduction{line-height:1.6}
+.reference{font-size:13px;color:#b9c4ba}
+
+.invocation{border-bottom:1px solid #405044;padding:16px 0}
+.phonetique{color:#d8c99f;font-size:15px;line-height:1.7}
+.invocation h3{color:#e5cc91;font-size:16px}
+\n</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<a class="retour" href="index.html">← Retour à l’accueil</a>
+
+<h1>☾ La Sunna du Prophète ﷺ</h1>
+<p class="intro">Bibliothèque des hadiths et enseignements prophétiques</p>
+
+<div class="panel">
+ <h2>Rechercher un hadith</h2>
+ <input id="recherche" placeholder="Rechercher un thème ou un mot..." oninput="afficher()">
+</div>
+
+<div class="panel">
+ <h2>Catégories</h2>
+ <div class="categories" id="categories">
+  <button class="active" onclick="choisir('Tout',this)">Tout</button>
+  <button onclick="choisir('Foi',this)">Foi</button>
+  <button onclick="choisir('Prière',this)">Prière</button>
+  <button onclick="choisir('Comportement',this)">Comportement</button>
+  <button onclick="choisir('Patience',this)">Patience</button>
+  <button onclick="choisir('Invocations',this)">Invocations</button>
+  <button onclick="choisir('Famille',this)">Famille</button>
+  <button onclick="choisir('Jeûne',this)">Jeûne</button>
+  <button onclick="choisir('Coran',this)">Coran</button>
+  <button onclick="choisir('Aumône',this)">Aumône</button>
+ </div>
+</div>
+
+<div class="panel">
+ <h2 id="titre">Hadiths</h2>
+ <div id="liste"></div>
+ <div id="pagination" style="display:flex;gap:10px;justify-content:space-between;margin-top:15px"></div>
+</div>
+
+
+<div class="panel" id="bibliothequeInvocations">
+ <h2>🤲 Bibliothèque des invocations</h2>
+ <p class="intro">Invocations quotidiennes avec arabe, phonétique et traduction.</p>
+
+ <div class="invocation">
+  <h3>🌅 Au réveil</h3>
+  <p class="arabe" dir="rtl">الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ</p>
+  <p class="phonetique">Al-hamdu lillahil-ladhi ahyana ba'da ma amatana wa ilayhin-nushur.</p>
+  <p class="traduction">Louange à Allah qui nous a rendu la vie après nous avoir fait mourir, et c'est vers Lui que se fera le retour.</p>
+ </div>
+
+ <div class="invocation">
+  <h3>🌙 Avant de dormir</h3>
+  <p class="arabe" dir="rtl">بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا</p>
+  <p class="phonetique">Bismika Allahumma amutu wa ahya.</p>
+  <p class="traduction">En Ton nom, ô Allah, je meurs et je vis.</p>
+ </div>
+
+ <div class="invocation">
+  <h3>🍽️ Avant de manger</h3>
+  <p class="arabe" dir="rtl">بِسْمِ اللَّهِ</p>
+  <p class="phonetique">Bismillah.</p>
+  <p class="traduction">Au nom d'Allah.</p>
+ </div>
+
+ <div class="invocation">
+  <h3>🤲 Après avoir mangé</h3>
+  <p class="arabe" dir="rtl">الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ</p>
+  <p class="phonetique">Al-hamdu lillahil-ladhi at'amani hadha wa razaqanihi min ghayri hawlin minni wa la quwwah.</p>
+  <p class="traduction">Louange à Allah qui m'a nourri de ceci et me l'a accordé sans force ni puissance de ma part.</p>
+  <p class="reference">Rapportée notamment par At-Tirmidhi et Abu Dawud.</p>
+ </div>
+</div>
+\n<script>
+const API="https://hadithshare.com/api/v1";
+let categorieUrl=null;
+let urlPage=API+"/hadiths?lang=fr&grade=sahih&per_page=10&page=1";
+let pagePrecedente=null;
+let pageSuivante=null;
+let hadithsCharges=[];
+
+async function chargerCategories(){
+ const zone=document.getElementById("categories");
+ zone.innerHTML="";
+ const tout=document.createElement("button");
+ tout.textContent="Tous les hadiths authentiques";
+ tout.className="active";
+ tout.onclick=()=>choisirCategorie(null,tout);
+ zone.appendChild(tout);
+
+ try{
+  const r=await fetch(API+"/categories?lang=fr&per_page=100");
+  if(!r.ok) throw new Error("Erreur catégories");
+  const json=await r.json();
+  (json.data||[]).filter(c=>c.parent===null).forEach(c=>{
+   const b=document.createElement("button");
+   b.textContent=c.title+" ("+c.hadiths_count+")";
+   b.onclick=()=>choisirCategorie(c.hadiths_url,b);
+   zone.appendChild(b);
+  });
+ }catch(e){
+  const info=document.createElement("p");
+  info.textContent="Impossible de charger les catégories. Vérifie ta connexion.";
+  zone.appendChild(info);
+ }
+}
+
+function choisirCategorie(url,bouton){
+ categorieUrl=url;
+ document.querySelectorAll("#categories button").forEach(b=>b.classList.remove("active"));
+ bouton.classList.add("active");
+ urlPage=url ? url+"?lang=fr&grade=sahih&per_page=10&page=1"
+             : API+"/hadiths?lang=fr&grade=sahih&per_page=10&page=1";
+ chargerHadiths(urlPage);
+}
+
+function ajouterTexte(parent,classe,contenu){
+ const el=document.createElement("p");
+ el.className=classe;
+ el.textContent=contenu||"";
+ parent.appendChild(el);
+ return el;
+}
+
+async function chargerHadiths(url){
+ const liste=document.getElementById("liste");
+ const pagination=document.getElementById("pagination");
+ liste.textContent="Chargement des hadiths…";
+ pagination.innerHTML="";
+ try{
+  const r=await fetch(url);
+  if(!r.ok) throw new Error("Réponse API invalide");
+  const json=await r.json();
+  hadithsCharges=json.data||[];
+  pagePrecedente=json.links?.prev||null;
+  pageSuivante=json.links?.next||null;
+  afficher();
+  const meta=json.meta;
+  const compteur=document.createElement("p");
+  compteur.className="reference";
+  compteur.textContent=meta
+   ? "Page "+meta.current_page+" sur "+meta.last_page+" — "+meta.total+" hadiths dans cette sélection."
+   : "";
+  liste.prepend(compteur);
+  if(pagePrecedente){
+   const b=document.createElement("button");
+   b.textContent="← Précédent";
+   b.onclick=()=>chargerHadiths(pagePrecedente);
+   pagination.appendChild(b);
+  }
+  if(pageSuivante){
+   const b=document.createElement("button");
+   b.textContent="Suivant →";
+   b.onclick=()=>chargerHadiths(pageSuivante);
+   pagination.appendChild(b);
+  }
+ }catch(e){
+  liste.textContent="Impossible de charger les hadiths. Vérifie ta connexion puis actualise la page.";
+ }
+}
+
+function afficher(){
+ const mot=document.getElementById("recherche").value.trim().toLowerCase();
+ const liste=document.getElementById("liste");
+ liste.innerHTML="";
+ const resultats=hadithsCharges.filter(h=>{
+  const fr=h.translations?.fr||{};
+  const ar=h.arabic||{};
+  return !mot || [fr.title,fr.text,fr.full,ar.text, h.source?.reference,
+   h.source?.attribution, ...(h.categories||[]).map(c=>c.title)]
+   .filter(Boolean).join(" ").toLowerCase().includes(mot);
+ });
+ if(!resultats.length){
+  liste.textContent="Aucun résultat sur cette page. Essaie un autre mot ou change de page.";
+  return;
+ }
+ resultats.forEach(h=>{
+  const bloc=document.createElement("div");
+  bloc.className="hadith";
+  const ar=h.arabic||{};
+  const fr=h.translations?.fr||{};
+  ajouterTexte(bloc,"reference",fr.title||ar.title||"Hadith");
+  ajouterTexte(bloc,"arabe",ar.full||ar.text||"Texte arabe indisponible");
+  ajouterTexte(bloc,"traduction",fr.full||fr.text||"Traduction française indisponible");
+  ajouterTexte(bloc,"reference","Référence : "+(h.source?.reference||"Non précisée"));
+  ajouterTexte(bloc,"reference","Source : "+(h.source?.attribution||h.source?.name||"Non précisée"));
+  ajouterTexte(bloc,"reference","Degré : "+(fr.grade||h.source?.grade||h.grade||"Non précisé"));
+  if(fr.ai_unreviewed){
+   ajouterTexte(bloc,"reference","⚠️ Traduction générée par IA, non encore relue.");
+  }
+  const lien=document.createElement("a");
+  lien.href=h.source?.url||h.url||"#";
+  lien.textContent="Consulter la source";
+  lien.target="_blank";
+  lien.rel="noopener noreferrer";
+  bloc.appendChild(lien);
+  liste.appendChild(bloc);
+ });
+}
+
+document.getElementById("recherche").addEventListener("input",afficher);
+chargerCategories();
+chargerHadiths(urlPage);
+</script>
+  <script src="theme.js"></script>
+</body>
+</html>
